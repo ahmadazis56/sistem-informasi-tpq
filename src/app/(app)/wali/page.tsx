@@ -284,7 +284,7 @@ export default async function WaliDashboard() {
                     {hafalanProgress.slice(0, 3).map((item: any, idx: number) => (
                       <div key={idx} className="flex justify-between items-start text-sm p-3 rounded-2xl bg-[#F7F7F5] border border-[#E0E2D9]">
                         <div>
-                          <p className="font-extrabold text-[#1E2330] text-xs">Q.S. {item.surah_name}</p>
+                          <p className="font-extrabold text-[#1E2330] text-xs">Q.S. {String(item.surah_name || '').replace(/asy-syarh/i, 'Al-Insyirah')}</p>
                           {item.notes && <p className="text-xs text-[#676B5F] italic mt-0.5">&ldquo;{item.notes}&rdquo;</p>}
                         </div>
                         <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 border ${

@@ -805,7 +805,11 @@ export async function toggleProgressHafalan(
   if (!studentId || !surahName) return { error: 'Data tidak lengkap.' };
 
   const normalizeSurah = (name: string) =>
-    name.trim().toLowerCase().replace(/al-ghasyiyah/g, 'al-gasyiyah');
+    name
+      .trim()
+      .toLowerCase()
+      .replace(/al-ghasyiyah/g, 'al-gasyiyah')
+      .replace(/asy-syarh|al-insyiroh/g, 'al-insyirah');
 
   try {
     const existingResult = await sql`

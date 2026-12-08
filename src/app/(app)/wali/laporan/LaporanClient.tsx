@@ -14,12 +14,20 @@ const surahsJuz30 = [
   "An-Naba'", "An-Nazi'at", "'Abasa", "At-Takwir", "Al-Infitar",
   "Al-Mutaffifin", "Al-Insyiqaq", "Al-Buruj", "At-Tariq", "Al-A'la",
   "Al-Ghasyiyah", "Al-Fajr", "Al-Balad", "Asy-Syams", "Al-Lail",
-  "Ad-Duha", "Asy-Syarh", "At-Tin", "Al-'Alaq", "Al-Qadr",
+  "Ad-Duha", "Al-Insyirah", "At-Tin", "Al-'Alaq", "Al-Qadr",
   "Al-Bayyinah", "Az-Zalzalah", "Al-'Adiyat", "Al-Qari'ah", "At-Takasur",
   "Al-'Asr", "Al-Humazah", "Al-Fil", "Quraisy", "Al-Ma'un",
   "Al-Kausar", "Al-Kafirun", "An-Nasr", "Al-Lahab", "Al-Ikhlas",
   "Al-Falaq", "An-Nas"
 ];
+
+function normalizeSurah(name: string) {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/al-ghasyiyah/g, 'al-gasyiyah')
+    .replace(/asy-syarh|al-insyiroh/g, 'al-insyirah');
+}
 
 function formatDate(dateStr: string) {
   if (!dateStr) return '-';
@@ -116,7 +124,7 @@ export default function LaporanClient({ studentName, iqroHistory, sholatHistory,
             <div className="grid grid-cols-2 gap-2">
               {surahsJuz30.map((surah) => {
                 const record = hafalanHistory.find(
-                  (h: any) => h.surah_name.toLowerCase() === surah.toLowerCase()
+                  (h: any) => normalizeSurah(String(h.surah_name || '')) === normalizeSurah(surah)
                 );
                 const status = record?.status || 'BELUM';
                 const isExpanded = expandedSurah === surah;

@@ -2,17 +2,15 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { recordPayment, getPaymentStatusReport, togglePaymentStatus, batchTogglePaymentStatus } from '@/lib/actions';
-import SearchableSelect from '@/components/SearchableSelect';
+import { getPaymentStatusReport, togglePaymentStatus, batchTogglePaymentStatus } from '@/lib/actions';
 import * as XLSX from 'xlsx';
 
 function formatRupiah(amount: number) {
   return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
 }
 
-export default function BayarClient({ students, recentPayments }: { students: any[], recentPayments: any[] }) {
+export default function BayarClient() {
   const router = useRouter();
-  const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
 
   const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -23,7 +21,6 @@ export default function BayarClient({ students, recentPayments }: { students: an
   const [filterType, setFilterType] = useState('SPP');
   const [filterMonth, setFilterMonth] = useState(currentMonth);
   const [filterYear, setFilterYear] = useState(currentYear);
-  const [formMonth, setFormMonth] = useState(currentMonth);
   const [reportData, setReportData] = useState<any[]>([]);
   const [loadingReport, setLoadingReport] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -60,27 +57,6 @@ export default function BayarClient({ students, recentPayments }: { students: an
     fetchReport(filterType, filterMonth, filterYear);
     setSelectedStudentIds([]);
   }, [filterType, filterMonth, filterYear]);
-
-  const handleSubmit = async (formData: FormData) => {
-    setLoading(true);
-    setMessage(null);
-    const submittedMonth = formData.get('month') as string;
-    const result = await recordPayment(formData);
-
-    if (result?.error) {
-      setMessage({ type: 'error', text: result.error });
-    } else {
-      setMessage({ type: 'success', text: 'Pembayaran SPP berhasil dicatat.' });
-      if (submittedMonth && months.includes(submittedMonth)) {
-        setFilterMonth(submittedMonth);
-        await fetchReport(filterType, submittedMonth, filterYear);
-      } else {
-        await fetchReport(filterType, filterMonth, filterYear);
-      }
-      router.refresh();
-    }
-    setLoading(false);
-  };
 
   const handleToggleStatus = async (studentId: number, targetStatus: 'Lunas' | 'Belum Bayar') => {
     if (targetStatus === 'Belum Bayar') {
@@ -231,129 +207,28 @@ export default function BayarClient({ students, recentPayments }: { students: an
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-extrabold text-[#1E2330] tracking-tight">Pembayaran SPP</h2>
-        <p className="text-[#676B5F] text-sm font-semibold">Catat pembayaran SPP bulanan santri secara perorangan atau kolektif (centang massal).</p>
-      </div>
-
-      <div className="flex flex-col lg:flex-row gap-6">
-        {/* Form Section */}
-        <div className="flex-grow lg:w-2/3">
-          <div className="lt-card rounded-[28px] p-6">
-            <h3 className="font-extrabold text-[#1E2330] mb-6 flex items-center gap-2 text-base">
-              <span className="material-symbols-outlined text-[#254F1A]">add_card</span>
-              Form Pencatatan SPP (Perorangan)
-            </h3>
-
-            {message && (
-              <div className={`p-4 rounded-2xl flex items-center gap-2 mb-6 text-xs font-bold border lt-enter ${message.type === 'success' ? 'bg-[#D1FADF] border-[#A6F4C5] text-[#254F1A]' : 'bg-[#FEE4E2] border-[#FECDCA] text-[#B42318]'}`}>
-                <span className="material-symbols-outlined text-[20px]">{message.type === 'success' ? 'check_circle' : 'error'}</span>
-                {message.text}
-              </div>
-            )}
-
-            <form action={handleSubmit} className="space-y-5">
-              <div>
-                <label className="block text-xs font-extrabold uppercase tracking-wider text-[#676B5F] mb-1.5">Pilih Santri</label>
-                <SearchableSelect
-                  options={students}
-                  name="student_id"
-                  required
-                  placeholder="-- Pilih/Cari Santri --"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-extrabold uppercase tracking-wider text-[#676B5F] mb-1.5">Tipe Pembayaran</label>
-                <select name="payment_type" required className="w-full px-4 py-3 border-[1.5px] border-[#D5D8CE] text-[#1E2330] font-bold rounded-2xl outline-none bg-[#F3F3F1] focus:bg-white focus:border-[#1E2330] focus:ring-2 focus:ring-[#D2E823] text-sm cursor-pointer">
-                  <option value="SPP" className="bg-white text-[#1E2330]">SPP Bulanan</option>
-                  <option value="Daftar Ulang" className="bg-white text-[#1E2330]">Daftar Ulang Tahunan</option>
-                </select>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div>
-                  <label className="block text-xs font-extrabold uppercase tracking-wider text-[#676B5F] mb-1.5">Bulan</label>
-                  <select
-                    name="month"
-                    value={formMonth}
-                    onChange={(e) => setFormMonth(e.target.value)}
-                    required
-                    className="w-full px-4 py-3 border-[1.5px] border-[#D5D8CE] text-[#1E2330] font-bold rounded-2xl outline-none bg-[#F3F3F1] focus:bg-white focus:border-[#1E2330] focus:ring-2 focus:ring-[#D2E823] text-sm cursor-pointer"
-                  >
-                    {months.map(m => <option key={m} value={m} className="bg-white text-[#1E2330]">{m}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-extrabold uppercase tracking-wider text-[#676B5F] mb-1.5">Tahun</label>
-                  <select name="year" defaultValue={currentYear} required className="w-full px-4 py-3 border-[1.5px] border-[#D5D8CE] text-[#1E2330] font-bold rounded-2xl outline-none bg-[#F3F3F1] focus:bg-white focus:border-[#1E2330] focus:ring-2 focus:ring-[#D2E823] text-sm cursor-pointer">
-                    {years.map(y => <option key={y} value={y} className="bg-white text-[#1E2330]">{y}</option>)}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-extrabold uppercase tracking-wider text-[#676B5F] mb-1.5">Nominal (Rp)</label>
-                <input type="number" name="amount" defaultValue={50000} required className="w-full px-4 py-3 border-[1.5px] border-[#D5D8CE] text-[#1E2330] rounded-2xl outline-none bg-[#F3F3F1] focus:bg-white focus:border-[#1E2330] focus:ring-2 focus:ring-[#D2E823] text-sm font-extrabold" />
-              </div>
-
-              <div className="pt-2">
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full lt-btn-lime py-3.5 rounded-full font-extrabold text-xs disabled:opacity-50 flex justify-center items-center gap-2 cursor-pointer"
-                >
-                  {loading ? 'Menyimpan...' : (
-                    <>
-                      <span className="material-symbols-outlined text-[18px]">save</span>
-                      Simpan Pembayaran
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
-          </div>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+        <div>
+          <h2 className="text-2xl font-extrabold text-[#1E2330] tracking-tight">Pembayaran SPP</h2>
+          <p className="text-[#676B5F] text-sm font-semibold">Pantau dan catat pembayaran SPP santri secara cepat dengan centang massal atau 1 klik.</p>
         </div>
 
-        {/* Info & History Section */}
-        <div className="w-full lg:w-1/3 space-y-6">
-          <div className="bg-[#254F1A] p-6 rounded-[28px] text-white shadow-[0_8px_0_#1E2330] border-2 border-[#1E2330] relative overflow-hidden">
-            <span className="material-symbols-outlined absolute right-[-20px] bottom-[-20px] text-[120px] opacity-15 text-[#D2E823]">payments</span>
-            <h3 className="font-extrabold text-[#D2E823] text-xs uppercase tracking-wider mb-1">Iuran SPP Bulanan</h3>
-            <p className="text-3xl font-extrabold text-white mb-2">Rp 50.000</p>
-            <p className="text-xs text-[#D2E823] font-bold">Per bulan / santri</p>
-            <div className="mt-3 pt-3 border-t border-white/15 text-xs text-[#D8E8D2] font-semibold">
-              Daftar Ulang: Rp 50.000 (1x setahun)
-            </div>
-          </div>
-
-          <div className="lt-card rounded-[28px] p-6">
-            <h3 className="font-extrabold text-[#1E2330] mb-4 flex items-center gap-2 text-sm">
-              <span className="material-symbols-outlined text-[#254F1A]">history</span>
-              Riwayat Terbaru
-            </h3>
-
-            <div className="space-y-4">
-              {recentPayments.length === 0 ? (
-                <p className="text-xs text-[#676B5F] text-center py-4 font-semibold">Belum ada pembayaran.</p>
-              ) : (
-                recentPayments.map(payment => (
-                  <div key={payment.id} className="flex justify-between items-center border-b border-[#EAECE6] pb-3 last:border-0 last:pb-0">
-                    <div>
-                      <p className="font-extrabold text-sm text-[#1E2330]">{payment.student_name}</p>
-                      <p className="text-xs text-[#676B5F] font-semibold">{payment.month} {payment.year} • <span className="font-bold text-[#254F1A]">{payment.payment_type || 'SPP'}</span></p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-extrabold text-[#1E2330]">{formatRupiah(payment.amount)}</p>
-                      <span className="text-[10px] bg-[#D1FADF] text-[#254F1A] px-2.5 py-0.5 rounded-full font-extrabold">LUNAS</span>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
+        <div className="flex flex-wrap gap-2">
+          <span className="bg-[#254F1A] text-[#D2E823] border border-[#1E2330] px-3.5 py-1.5 rounded-full text-xs font-extrabold">
+            SPP: Rp 50.000/bln
+          </span>
+          <span className="bg-white text-[#1E2330] border border-[#E0E2D9] px-3.5 py-1.5 rounded-full text-xs font-bold">
+            Daftar Ulang: Rp 50.000/thn
+          </span>
         </div>
       </div>
+
+      {message && (
+        <div className={`p-4 rounded-2xl flex items-center gap-2 text-xs font-bold border lt-enter ${message.type === 'success' ? 'bg-[#D1FADF] border-[#A6F4C5] text-[#254F1A]' : 'bg-[#FEE4E2] border-[#FECDCA] text-[#B42318]'}`}>
+          <span className="material-symbols-outlined text-[20px]">{message.type === 'success' ? 'check_circle' : 'error'}</span>
+          {message.text}
+        </div>
+      )}
 
       {/* Laporan Status Pembayaran */}
       <div className="lt-card rounded-[28px] p-6 space-y-6">

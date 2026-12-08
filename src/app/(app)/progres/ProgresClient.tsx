@@ -17,7 +17,11 @@ function formatDate(dateStr?: string | null) {
 }
 
 function normalizeSurah(name: string) {
-  return name.trim().toLowerCase().replace(/al-ghasyiyah/g, 'al-gasyiyah');
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/al-ghasyiyah/g, 'al-gasyiyah')
+    .replace(/asy-syarh|al-insyiroh/g, 'al-insyirah');
 }
 
 function isPassedStatus(status?: string | null) {
@@ -43,7 +47,7 @@ const surahsJuz30 = [
   { number: 91, name: "Asy-Syams" },
   { number: 92, name: "Al-Lail" },
   { number: 93, name: "Ad-Duha" },
-  { number: 94, name: "Asy-Syarh" },
+  { number: 94, name: "Al-Insyirah" },
   { number: 95, name: "At-Tin" },
   { number: 96, name: "Al-'Alaq" },
   { number: 97, name: "Al-Qadr" },
