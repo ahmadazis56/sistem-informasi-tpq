@@ -208,9 +208,14 @@ export default function BayarClient() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-        <div>
-          <h2 className="text-2xl font-extrabold text-[#1E2330] tracking-tight">Pembayaran SPP</h2>
-          <p className="text-[#676B5F] text-sm font-semibold">Pantau dan catat pembayaran SPP santri secara cepat dengan centang massal atau 1 klik.</p>
+        <div className="flex items-center gap-3">
+          <div className="w-12 h-12 rounded-2xl bg-[#E9C0E9]/60 border border-[#8129D9]/15 p-1.5 flex items-center justify-center shrink-0">
+            <img src="/assets/icon-bayar.png" alt="Pembayaran SPP" className="w-full h-full object-contain" />
+          </div>
+          <div>
+            <h2 className="text-2xl font-extrabold text-[#1E2330] tracking-tight">Pembayaran SPP</h2>
+            <p className="text-[#676B5F] text-sm font-semibold">Pantau dan catat pembayaran SPP santri secara cepat dengan centang massal atau 1 klik.</p>
+          </div>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -235,7 +240,7 @@ export default function BayarClient() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-[#EAECE6] pb-4">
           <div>
             <h3 className="text-lg font-extrabold text-[#1E2330] flex items-center gap-2 tracking-tight">
-              <span className="material-symbols-outlined text-[#254F1A]">analytics</span>
+              <img src="/assets/icon-progres.png" alt="" className="w-6 h-6 object-contain" />
               Laporan Status Pembayaran
             </h3>
             <p className="text-[#676B5F] text-xs font-semibold">Pantau siapa saja yang sudah lunas atau belum. Gunakan centang untuk menyimpan pembayaran sekaligus banyak.</p>

@@ -174,8 +174,8 @@ export default async function WaliDashboard() {
 
       {/* Main Stats Card - Linktree Forest Hero */}
       <div className="bg-[#254F1A] rounded-[32px] p-6 text-white shadow-[0_8px_0_#1E2330] border-2 border-[#1E2330] relative overflow-hidden">
-        <div className="absolute -right-4 -top-12 opacity-15">
-          <span className="material-symbols-outlined text-[150px] text-[#D2E823]">menu_book</span>
+        <div className="absolute right-3 -bottom-2 w-32 h-32 opacity-90 pointer-events-none">
+          <img src="/assets/hero-tpq.png" alt="" className="w-full h-full object-contain" />
         </div>
         <div className="relative z-10 flex items-center gap-4">
           {parent?.avatar_url ? (
@@ -255,7 +255,7 @@ export default async function WaliDashboard() {
           <div>
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-lg font-extrabold text-[#1E2330] flex items-center gap-2">
-                <span className="material-symbols-outlined text-[#254F1A] font-bold">menu_book</span>
+                <img src="/assets/icon-hafalan.png" alt="" className="w-7 h-7 object-contain" />
                 Hafalan Juz 30
               </h3>
               <span className="text-xs font-extrabold text-[#254F1A] bg-[#D1FADF] px-3 py-1 rounded-full">
@@ -366,7 +366,7 @@ export default async function WaliDashboard() {
           <div>
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-lg font-extrabold text-[#1E2330] flex items-center gap-2">
-                <span className="material-symbols-outlined text-[#254F1A]">man_4</span>
+                <img src="/assets/icon-sholat.png" alt="" className="w-7 h-7 object-contain" />
                 Penilaian Sholat &amp; Doa
               </h3>
             </div>
@@ -415,7 +415,7 @@ export default async function WaliDashboard() {
           <div>
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-lg font-extrabold text-[#1E2330] flex items-center gap-2">
-                <span className="material-symbols-outlined text-[#254F1A]">fact_check</span>
+                <img src="/assets/icon-absensi.png" alt="" className="w-7 h-7 object-contain" />
                 Kehadiran (30 Hari Terakhir)
               </h3>
               <span className="text-xs font-extrabold text-[#254F1A] bg-[#D1FADF] px-3 py-1 rounded-full">{attendanceRate}% Hadir</span>
@@ -477,7 +477,7 @@ export default async function WaliDashboard() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="lt-card rounded-[28px] p-6 md:col-span-2">
           <h3 className="text-lg font-extrabold text-[#1E2330] flex items-center gap-2 mb-4">
-            <span className="material-symbols-outlined text-[#254F1A]">payments</span>
+            <img src="/assets/icon-bayar.png" alt="" className="w-7 h-7 object-contain" />
             Administrasi SPP (3 Bulan Terakhir)
           </h3>
 

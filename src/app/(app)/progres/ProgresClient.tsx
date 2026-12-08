@@ -424,13 +424,13 @@ export default function ProgresClient({
             setItemSearch('');
             setStatusFilter('semua');
           }}
-          className={`flex-1 py-3 text-xs font-extrabold rounded-full transition-all flex items-center justify-center gap-2 cursor-pointer ${
+          className={`flex-1 py-2.5 text-xs font-extrabold rounded-full transition-all flex items-center justify-center gap-2 cursor-pointer ${
             activeTab === 'hafalan'
               ? 'bg-[#D2E823] text-[#1E2330] border-[1.5px] border-[#1E2330] shadow-[0_2px_0_#1E2330]'
               : 'text-[#676B5F] hover:text-[#1E2330] hover:bg-[#F3F3F1]'
           }`}
         >
-          <span className="material-symbols-outlined text-[18px]">menu_book</span>
+          <img src="/assets/icon-hafalan.png" alt="" className="w-5 h-5 object-contain" />
           Hafalan Juz 30
         </button>
         <button
@@ -439,13 +439,13 @@ export default function ProgresClient({
             setItemSearch('');
             setStatusFilter('semua');
           }}
-          className={`flex-1 py-3 text-xs font-extrabold rounded-full transition-all flex items-center justify-center gap-2 cursor-pointer ${
+          className={`flex-1 py-2.5 text-xs font-extrabold rounded-full transition-all flex items-center justify-center gap-2 cursor-pointer ${
             activeTab === 'sholat'
               ? 'bg-[#D2E823] text-[#1E2330] border-[1.5px] border-[#1E2330] shadow-[0_2px_0_#1E2330]'
               : 'text-[#676B5F] hover:text-[#1E2330] hover:bg-[#F3F3F1]'
           }`}
         >
-          <span className="material-symbols-outlined text-[18px]">man_4</span>
+          <img src="/assets/icon-sholat.png" alt="" className="w-5 h-5 object-contain" />
           Penilaian Sholat
         </button>
       </div>
@@ -490,7 +490,7 @@ export default function ProgresClient({
         >
           <div className="flex items-center justify-between">
             <h3 className="font-extrabold text-[#1E2330] flex items-center gap-2 text-sm">
-              <span className="material-symbols-outlined text-[#254F1A] text-[20px]">groups</span>
+              <img src="/assets/icon-santri.png" alt="" className="w-6 h-6 object-contain" />
               Pilih Santri
             </h3>
             <span className="text-[11px] font-extrabold text-[#676B5F] bg-[#F3F3F1] px-3 py-1 rounded-full border border-[#E0E2D9]">
@@ -592,8 +592,12 @@ export default function ProgresClient({
         >
           {!selectedStudent ? (
             <div className="py-20 text-center space-y-3">
-              <div className="w-16 h-16 mx-auto rounded-full bg-[#D2E823] border-2 border-[#1E2330] shadow-[0_4px_0_#1E2330] flex items-center justify-center text-[#1E2330]">
-                <span className="material-symbols-outlined text-3xl">checklist</span>
+              <div className="w-20 h-20 mx-auto rounded-3xl bg-[#D2E823]/35 border-2 border-[#1E2330] shadow-[0_4px_0_#1E2330] p-2.5 flex items-center justify-center animate-float-slow">
+                <img
+                  src={activeTab === 'hafalan' ? '/assets/icon-hafalan.png' : '/assets/icon-sholat.png'}
+                  alt=""
+                  className="w-full h-full object-contain"
+                />
               </div>
               <h3 className="text-base font-extrabold text-[#1E2330]">Pilih Santri Terlebih Dahulu</h3>
               <p className="text-xs text-[#676B5F] font-semibold max-w-sm mx-auto">

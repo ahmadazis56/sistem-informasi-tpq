@@ -63,8 +63,8 @@ export default async function WaliPresensiPage() {
       {/* Summary Box */}
       <div className="lt-card rounded-[28px] p-6">
         <div className="flex justify-between items-center mb-4 pb-3 border-b border-[#EAECE6]">
-          <h3 className="font-extrabold text-[#1E2330] text-sm flex items-center gap-1.5">
-            <span className="material-symbols-outlined text-[#254F1A] text-[18px]">analytics</span>
+          <h3 className="font-extrabold text-[#1E2330] text-sm flex items-center gap-2">
+            <img src="/assets/icon-absensi.png" alt="" className="w-6 h-6 object-contain" />
             Persentase Kehadiran
           </h3>
           <span className="text-xs font-extrabold text-[#254F1A] bg-[#D1FADF] px-3 py-1 rounded-full">

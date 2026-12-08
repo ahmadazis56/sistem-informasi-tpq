@@ -148,7 +148,7 @@ export default function ProfilClient({ parent, students, activeStudentId }: Prof
       {/* Data Santri (Anak) Card */}
       <div className="lt-card rounded-[28px] p-6">
         <h3 className="text-lg font-extrabold text-[#1E2330] flex items-center gap-2 mb-4">
-          <span className="material-symbols-outlined text-[#254F1A] text-[22px] font-bold">group</span>
+          <img src="/assets/icon-santri.png" alt="" className="w-6 h-6 object-contain" />
           Data Santri (Anak)
         </h3>
 

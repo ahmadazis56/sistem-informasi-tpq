@@ -69,29 +69,29 @@ export default function LaporanClient({ studentName, iqroHistory, sholatHistory,
       <div className="flex bg-white rounded-full shadow-xs p-1.5 border-[1.5px] border-[#E0E2D9] gap-1">
         <button
           onClick={() => setActiveTab('hafalan')}
-          className={`flex-1 py-2.5 text-xs font-extrabold rounded-full transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
+          className={`flex-1 py-2.5 text-xs font-extrabold rounded-full transition-all flex flex-col items-center justify-center gap-1 cursor-pointer ${
             activeTab === 'hafalan' ? 'bg-[#D2E823] text-[#1E2330] border-[1.5px] border-[#1E2330] shadow-[0_2px_0_#1E2330]' : 'text-[#676B5F] hover:text-[#1E2330]'
           }`}
         >
-          <span className="material-symbols-outlined text-[20px]">menu_book</span>
+          <img src="/assets/icon-hafalan.png" alt="" className="w-5 h-5 object-contain" />
           Juz 30
         </button>
         <button
           onClick={() => setActiveTab('iqro')}
-          className={`flex-1 py-2.5 text-xs font-extrabold rounded-full transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
+          className={`flex-1 py-2.5 text-xs font-extrabold rounded-full transition-all flex flex-col items-center justify-center gap-1 cursor-pointer ${
             activeTab === 'iqro' ? 'bg-[#D2E823] text-[#1E2330] border-[1.5px] border-[#1E2330] shadow-[0_2px_0_#1E2330]' : 'text-[#676B5F] hover:text-[#1E2330]'
           }`}
         >
-          <span className="material-symbols-outlined text-[20px]">auto_stories</span>
+          <img src="/assets/icon-progres.png" alt="" className="w-5 h-5 object-contain" />
           Mengaji
         </button>
         <button
           onClick={() => setActiveTab('sholat')}
-          className={`flex-1 py-2.5 text-xs font-extrabold rounded-full transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
+          className={`flex-1 py-2.5 text-xs font-extrabold rounded-full transition-all flex flex-col items-center justify-center gap-1 cursor-pointer ${
             activeTab === 'sholat' ? 'bg-[#D2E823] text-[#1E2330] border-[1.5px] border-[#1E2330] shadow-[0_2px_0_#1E2330]' : 'text-[#676B5F] hover:text-[#1E2330]'
           }`}
         >
-          <span className="material-symbols-outlined text-[20px]">man_4</span>
+          <img src="/assets/icon-sholat.png" alt="" className="w-5 h-5 object-contain" />
           Sholat
         </button>
       </div>

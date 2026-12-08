@@ -99,9 +99,14 @@ export default function SantriClient({ initialStudents, classes }: { initialStud
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h2 className="text-2xl font-extrabold text-[#1E2330] tracking-tight">Manajemen Santri</h2>
-          <p className="text-[#676B5F] text-sm font-semibold">Total {students.length} santri terdaftar</p>
+        <div className="flex items-center gap-3">
+          <div className="w-12 h-12 rounded-2xl bg-[#D2E823]/40 border border-[#1E2330]/15 p-1.5 flex items-center justify-center shrink-0">
+            <img src="/assets/icon-santri.png" alt="Santri" className="w-full h-full object-contain" />
+          </div>
+          <div>
+            <h2 className="text-2xl font-extrabold text-[#1E2330] tracking-tight">Manajemen Santri</h2>
+            <p className="text-[#676B5F] text-sm font-semibold">Total {students.length} santri terdaftar</p>
+          </div>
         </div>
         <div className="flex gap-2.5 w-full md:w-auto">
           <button

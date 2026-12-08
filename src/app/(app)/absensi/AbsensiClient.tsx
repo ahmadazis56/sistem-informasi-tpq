@@ -155,15 +155,24 @@ export default function AbsensiClient({
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h2 className="text-2xl font-extrabold text-[#1E2330] tracking-tight">
-            {activeTab === 'santri' ? 'Kehadiran Santri' : 'Kehadiran Ustaz'}
-          </h2>
-          <p className="text-[#676B5F] text-sm font-semibold">
-            {activeTab === 'santri'
-              ? 'Catat absensi santri per kelas.'
-              : 'Catat absensi ustaz dan ustadzah TPQ.'}
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="w-12 h-12 rounded-2xl bg-[#D1FADF] border border-[#254F1A]/15 p-1.5 flex items-center justify-center shrink-0">
+            <img
+              src={activeTab === 'santri' ? '/assets/icon-absensi.png' : '/assets/icon-santri.png'}
+              alt="Absensi"
+              className="w-full h-full object-contain"
+            />
+          </div>
+          <div>
+            <h2 className="text-2xl font-extrabold text-[#1E2330] tracking-tight">
+              {activeTab === 'santri' ? 'Kehadiran Santri' : 'Kehadiran Ustaz'}
+            </h2>
+            <p className="text-[#676B5F] text-sm font-semibold">
+              {activeTab === 'santri'
+                ? 'Catat absensi santri per kelas.'
+                : 'Catat absensi ustaz dan ustadzah TPQ.'}
+            </p>
+          </div>
         </div>
 
         <div className="flex gap-3 w-full md:w-auto">
@@ -196,7 +205,7 @@ export default function AbsensiClient({
               : 'text-[#676B5F] hover:text-[#1E2330]'
           }`}
         >
-          <span className="material-symbols-outlined text-[18px]">group</span>
+          <img src="/assets/icon-absensi.png" alt="" className="w-5 h-5 object-contain" />
           Absensi Santri
         </button>
         <button
@@ -207,7 +216,7 @@ export default function AbsensiClient({
               : 'text-[#676B5F] hover:text-[#1E2330]'
           }`}
         >
-          <span className="material-symbols-outlined text-[18px]">shield_person</span>
+          <img src="/assets/icon-santri.png" alt="" className="w-5 h-5 object-contain" />
           Absensi Ustaz
         </button>
       </div>

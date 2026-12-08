@@ -8,18 +8,18 @@ const BottomNavBar = ({ role = 'guru' }: { role?: string }) => {
   const pathname = usePathname();
 
   const guruNavItems = [
-    { label: 'Dashboard', icon: 'dashboard', href: '/' },
-    { label: 'Santri', icon: 'group', href: '/santri' },
-    { label: 'Absensi', icon: 'fact_check', href: '/absensi' },
-    { label: 'Progres', icon: 'trending_up', href: '/progres' },
-    { label: 'Bayar', icon: 'payments', href: '/bayar' },
+    { label: 'Dashboard', img: '/assets/hero-tpq.png', href: '/' },
+    { label: 'Santri', img: '/assets/icon-santri.png', href: '/santri' },
+    { label: 'Absensi', img: '/assets/icon-absensi.png', href: '/absensi' },
+    { label: 'Progres', img: '/assets/icon-progres.png', href: '/progres' },
+    { label: 'Bayar', img: '/assets/icon-bayar.png', href: '/bayar' },
   ];
 
   const waliNavItems = [
-    { label: 'Beranda', icon: 'home', href: '/wali' },
-    { label: 'Laporan', icon: 'description', href: '/wali/laporan' },
-    { label: 'Presensi', icon: 'calendar_month', href: '/wali/presensi' },
-    { label: 'Profil', icon: 'person', href: '/wali/profil' },
+    { label: 'Beranda', img: '/assets/hero-tpq.png', href: '/wali' },
+    { label: 'Laporan', img: '/assets/icon-hafalan.png', href: '/wali/laporan' },
+    { label: 'Presensi', img: '/assets/icon-absensi.png', href: '/wali/presensi' },
+    { label: 'Profil', img: '/assets/icon-santri.png', href: '/wali/profil' },
   ];
 
   const navItems = role === 'guru' ? guruNavItems : waliNavItems;
@@ -40,19 +40,19 @@ const BottomNavBar = ({ role = 'guru' }: { role?: string }) => {
               className="relative flex flex-col items-center justify-center flex-1 h-full gap-0.5 active:scale-90 transition-all duration-200 group"
             >
               <div
-                className={`relative flex items-center justify-center w-12 h-7 rounded-full transition-all duration-300 ${
+                className={`relative flex items-center justify-center w-12 h-8 rounded-full transition-all duration-300 ${
                   isActive
-                    ? 'bg-[#D2E823] text-[#1E2330] border-[1.5px] border-[#1E2330] shadow-[0_2px_0_#1E2330] scale-105 lt-pop'
-                    : 'text-[#676B5F] group-hover:text-[#1E2330] group-hover:bg-[#F3F3F1]'
+                    ? 'bg-[#D2E823] border-[1.5px] border-[#1E2330] shadow-[0_2px_0_#1E2330] scale-105 lt-pop'
+                    : 'group-hover:bg-[#F3F3F1]'
                 }`}
               >
-                <span
-                  className={`material-symbols-outlined text-[20px] transition-transform duration-200 ${
-                    isActive ? 'scale-105' : 'group-hover:scale-110'
+                <img
+                  src={item.img}
+                  alt={item.label}
+                  className={`w-5 h-5 object-contain transition-transform duration-200 ${
+                    isActive ? 'scale-110' : 'opacity-80 group-hover:opacity-100 group-hover:scale-110'
                   }`}
-                >
-                  {item.icon}
-                </span>
+                />
               </div>
               <span
                 className={`text-[11px] tracking-tight transition-colors duration-200 ${

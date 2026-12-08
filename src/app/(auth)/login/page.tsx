@@ -45,16 +45,16 @@ export default function LoginPage() {
 
           {/* Feature Pills */}
           <div className="flex flex-wrap justify-center gap-2 mt-4">
-            <span className="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#D2E823] text-[#1E2330] border border-[#1E2330]/15 flex items-center gap-1 shadow-xs">
-              <span className="material-symbols-outlined text-[14px]">fact_check</span>
+            <span className="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#D2E823] text-[#1E2330] border border-[#1E2330]/15 flex items-center gap-1.5 shadow-xs">
+              <img src="/assets/icon-absensi.png" alt="" className="w-4 h-4 object-contain" />
               Absensi Digital
             </span>
-            <span className="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#E9C0E9] text-[#1E2330] border border-[#1E2330]/10 flex items-center gap-1 shadow-xs">
-              <span className="material-symbols-outlined text-[14px]">payments</span>
+            <span className="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#E9C0E9] text-[#1E2330] border border-[#1E2330]/10 flex items-center gap-1.5 shadow-xs">
+              <img src="/assets/icon-bayar.png" alt="" className="w-4 h-4 object-contain" />
               SPP Smart Tracking
             </span>
-            <span className="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#D1FADF] text-[#254F1A] border border-[#254F1A]/15 flex items-center gap-1 shadow-xs">
-              <span className="material-symbols-outlined text-[14px]">analytics</span>
+            <span className="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#D1FADF] text-[#254F1A] border border-[#254F1A]/15 flex items-center gap-1.5 shadow-xs">
+              <img src="/assets/icon-progres.png" alt="" className="w-4 h-4 object-contain" />
               Progres Belajar
             </span>
           </div>

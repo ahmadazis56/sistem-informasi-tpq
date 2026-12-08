@@ -30,17 +30,22 @@ export default async function DashboardPage() {
         <div className="absolute -bottom-16 left-1/3 w-56 h-56 bg-[#43E660]/20 rounded-full blur-2xl pointer-events-none"></div>
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2.5 max-w-xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#D2E823] text-[#1E2330] text-xs font-extrabold shadow-xs">
-              <span className="w-2 h-2 rounded-full bg-[#254F1A] animate-ping"></span>
-              {currentDate}
+          <div className="flex items-center gap-4 sm:gap-5 max-w-xl">
+            <div className="hidden sm:flex w-20 h-20 rounded-3xl bg-white/10 border border-white/20 p-1.5 shrink-0 items-center justify-center backdrop-blur-xs animate-float-slow">
+              <img src="/assets/hero-tpq.png" alt="TPQ Darul Ikhlas" className="w-full h-full object-contain drop-shadow-md" />
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-              Selamat Datang, {session?.name}! 👋
-            </h2>
-            <p className="text-[#D8E8D2] text-sm leading-relaxed font-medium">
-              Ringkasan aktivitas akademik, absensi santri, dan pengelolaan SPP TPQ Darul Ikhlas secara real-time.
-            </p>
+            <div className="space-y-2.5">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#D2E823] text-[#1E2330] text-xs font-extrabold shadow-xs">
+                <span className="w-2 h-2 rounded-full bg-[#254F1A] animate-ping"></span>
+                {currentDate}
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                Selamat Datang, {session?.name}! 👋
+              </h2>
+              <p className="text-[#D8E8D2] text-sm leading-relaxed font-medium">
+                Ringkasan aktivitas akademik, absensi santri, dan pengelolaan SPP TPQ Darul Ikhlas secara real-time.
+              </p>
+            </div>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
@@ -48,14 +53,14 @@ export default async function DashboardPage() {
               href="/bayar"
               className="px-5 py-3 rounded-full lt-btn-lime font-extrabold text-xs flex items-center gap-2"
             >
-              <span className="material-symbols-outlined text-[18px]">add_card</span>
+              <img src="/assets/icon-bayar.png" alt="" className="w-5 h-5 object-contain" />
               Catat SPP Baru
             </Link>
             <Link
               href="/absensi"
               className="px-5 py-3 rounded-full bg-white text-[#1E2330] hover:bg-[#F3F3F1] border-[1.5px] border-[#1E2330] font-extrabold text-xs shadow-sm transition-all duration-200 hover:-translate-y-0.5 active:scale-95 flex items-center gap-2"
             >
-              <span className="material-symbols-outlined text-[18px]">how_to_reg</span>
+              <img src="/assets/icon-absensi.png" alt="" className="w-5 h-5 object-contain" />
               Presensi Santri
             </Link>
           </div>
@@ -76,8 +81,8 @@ export default async function DashboardPage() {
                 {formatRupiah(stats.paidTotal)}
               </h3>
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-[#D2E823] text-[#1E2330] flex items-center justify-center border border-[#1E2330]/15 group-hover:rotate-6 transition-transform">
-              <span className="material-symbols-outlined text-2xl">account_balance_wallet</span>
+            <div className="w-14 h-14 rounded-2xl bg-[#D2E823]/40 p-1.5 flex items-center justify-center border border-[#1E2330]/15 group-hover:rotate-6 group-hover:scale-105 transition-transform">
+              <img src="/assets/icon-bayar.png" alt="Total Lunas" className="w-full h-full object-contain" />
             </div>
           </div>
           <div className="flex items-center justify-between text-xs text-[#676B5F] font-semibold pt-3 border-t border-[#EAECE6]">
@@ -100,8 +105,8 @@ export default async function DashboardPage() {
                 {formatRupiah(stats.unpaidTotal)}
               </h3>
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-[#FEE4E2] text-[#D92D20] flex items-center justify-center border border-[#FECDCA] group-hover:rotate-6 transition-transform">
-              <span className="material-symbols-outlined text-2xl">pending_actions</span>
+            <div className="w-14 h-14 rounded-2xl bg-[#FEE4E2] p-1.5 flex items-center justify-center border border-[#FECDCA] group-hover:rotate-6 group-hover:scale-105 transition-transform">
+              <img src="/assets/icon-belum-bayar.png" alt="Belum Dibayar" className="w-full h-full object-contain" />
             </div>
           </div>
           <div className="flex items-center justify-between text-xs text-[#676B5F] font-semibold pt-3 border-t border-[#EAECE6]">
@@ -124,8 +129,8 @@ export default async function DashboardPage() {
                 {stats.percentage}%
               </h3>
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-[#E9C0E9] text-[#1E2330] flex items-center justify-center border border-[#8129D9]/20 group-hover:rotate-6 transition-transform">
-              <span className="material-symbols-outlined text-2xl">insights</span>
+            <div className="w-14 h-14 rounded-2xl bg-[#E9C0E9]/60 p-1.5 flex items-center justify-center border border-[#8129D9]/20 group-hover:rotate-6 group-hover:scale-105 transition-transform">
+              <img src="/assets/icon-progres.png" alt="Progres" className="w-full h-full object-contain" />
             </div>
           </div>
           <div className="space-y-1.5 pt-3 border-t border-[#EAECE6]">
@@ -149,8 +154,8 @@ export default async function DashboardPage() {
         <div className="lt-card rounded-[32px] p-6">
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-2xl bg-[#D2E823] text-[#1E2330] flex items-center justify-center border border-[#1E2330]/15">
-                <span className="material-symbols-outlined text-xl">bolt</span>
+              <div className="w-10 h-10 rounded-2xl bg-[#D2E823] p-1.5 flex items-center justify-center border border-[#1E2330]/15">
+                <img src="/assets/hero-tpq.png" alt="" className="w-full h-full object-contain" />
               </div>
               <h3 className="text-base font-extrabold text-[#1E2330]">
                 Aksi Cepat Manajemen
@@ -166,8 +171,8 @@ export default async function DashboardPage() {
               href="/santri"
               className="group relative p-5 rounded-[24px] lt-link-tile flex flex-col items-center text-center"
             >
-              <div className="w-12 h-12 rounded-2xl bg-[#D2E823] text-[#1E2330] flex items-center justify-center mb-3 group-hover:scale-110 group-hover:rotate-3 transition-all duration-200 border border-[#1E2330]/15">
-                <span className="material-symbols-outlined text-2xl">person_add</span>
+              <div className="w-16 h-16 rounded-2xl bg-[#D2E823]/35 p-2 flex items-center justify-center mb-3 group-hover:scale-110 group-hover:rotate-3 transition-all duration-200 border border-[#1E2330]/10">
+                <img src="/assets/icon-santri.png" alt="Kelola Santri" className="w-full h-full object-contain" />
               </div>
               <span className="text-sm font-extrabold text-[#1E2330]">
                 Kelola Santri
@@ -181,8 +186,8 @@ export default async function DashboardPage() {
               href="/absensi"
               className="group relative p-5 rounded-[24px] lt-link-tile flex flex-col items-center text-center"
             >
-              <div className="w-12 h-12 rounded-2xl bg-[#D1FADF] text-[#254F1A] flex items-center justify-center mb-3 group-hover:scale-110 group-hover:rotate-3 transition-all duration-200 border border-[#254F1A]/15">
-                <span className="material-symbols-outlined text-2xl">fact_check</span>
+              <div className="w-16 h-16 rounded-2xl bg-[#D1FADF] p-2 flex items-center justify-center mb-3 group-hover:scale-110 group-hover:rotate-3 transition-all duration-200 border border-[#254F1A]/10">
+                <img src="/assets/icon-absensi.png" alt="Isi Presensi" className="w-full h-full object-contain" />
               </div>
               <span className="text-sm font-extrabold text-[#1E2330]">
                 Isi Presensi
@@ -196,8 +201,8 @@ export default async function DashboardPage() {
               href="/bayar"
               className="group relative p-5 rounded-[24px] lt-link-tile flex flex-col items-center text-center"
             >
-              <div className="w-12 h-12 rounded-2xl bg-[#E9C0E9] text-[#1E2330] flex items-center justify-center mb-3 group-hover:scale-110 group-hover:rotate-3 transition-all duration-200 border border-[#8129D9]/15">
-                <span className="material-symbols-outlined text-2xl">payments</span>
+              <div className="w-16 h-16 rounded-2xl bg-[#E9C0E9]/55 p-2 flex items-center justify-center mb-3 group-hover:scale-110 group-hover:rotate-3 transition-all duration-200 border border-[#8129D9]/15">
+                <img src="/assets/icon-bayar.png" alt="Pembayaran SPP" className="w-full h-full object-contain" />
               </div>
               <span className="text-sm font-extrabold text-[#1E2330]">
                 Pembayaran SPP
@@ -211,8 +216,8 @@ export default async function DashboardPage() {
               href="/progres"
               className="group relative p-5 rounded-[24px] lt-link-tile flex flex-col items-center text-center"
             >
-              <div className="w-12 h-12 rounded-2xl bg-[#E0F2FE] text-[#0369A1] flex items-center justify-center mb-3 group-hover:scale-110 group-hover:rotate-3 transition-all duration-200 border border-[#0369A1]/15">
-                <span className="material-symbols-outlined text-2xl">menu_book</span>
+              <div className="w-16 h-16 rounded-2xl bg-[#E0F2FE] p-2 flex items-center justify-center mb-3 group-hover:scale-110 group-hover:rotate-3 transition-all duration-200 border border-[#0369A1]/15">
+                <img src="/assets/icon-hafalan.png" alt="Progres Belajar" className="w-full h-full object-contain" />
               </div>
               <span className="text-sm font-extrabold text-[#1E2330]">
                 Progres Belajar
@@ -229,8 +234,8 @@ export default async function DashboardPage() {
           <div>
             <div className="flex justify-between items-center mb-5">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-2xl bg-[#E9C0E9] text-[#1E2330] flex items-center justify-center border border-[#8129D9]/15">
-                  <span className="material-symbols-outlined text-xl">history</span>
+                <div className="w-10 h-10 rounded-2xl bg-[#E9C0E9]/60 p-1.5 flex items-center justify-center border border-[#8129D9]/15">
+                  <img src="/assets/icon-bayar.png" alt="" className="w-full h-full object-contain" />
                 </div>
                 <h3 className="text-base font-extrabold text-[#1E2330]">
                   Transaksi SPP Terakhir
@@ -249,7 +254,7 @@ export default async function DashboardPage() {
 
             {recentPayments.length === 0 ? (
               <div className="text-center py-10 text-[#676B5F]">
-                <span className="material-symbols-outlined text-5xl mb-2 opacity-40">receipt_long</span>
+                <img src="/assets/icon-bayar.png" alt="" className="w-14 h-14 mx-auto mb-2 opacity-40 object-contain" />
                 <p className="text-sm font-semibold">Belum ada riwayat transaksi</p>
               </div>
             ) : (
