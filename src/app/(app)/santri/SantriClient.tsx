@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
+import Link from 'next/link';
 import { addStudent, updateStudent, deleteStudent, getStudents } from '@/lib/actions';
 import * as XLSX from 'xlsx';
 
@@ -15,6 +16,18 @@ export default function SantriClient({ initialStudents, classes }: { initialStud
 
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
+
+  // Count how many students share each wali_santri_id to highlight siblings
+  const waliCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const s of students) {
+      if (s.wali_santri_id) {
+        const key = String(s.wali_santri_id);
+        counts[key] = (counts[key] || 0) + 1;
+      }
+    }
+    return counts;
+  }, [students]);
 
   const handleExportExcel = () => {
     const exportData = students.map(student => ({
@@ -108,7 +121,14 @@ export default function SantriClient({ initialStudents, classes }: { initialStud
             <p className="text-[#676B5F] text-sm font-semibold">Total {students.length} santri terdaftar</p>
           </div>
         </div>
-        <div className="flex gap-2.5 w-full md:w-auto">
+        <div className="flex flex-wrap gap-2.5 w-full md:w-auto">
+          <Link
+            href="/santri/bersaudara"
+            className="bg-[#E9C0E9] hover:bg-[#dfaee0] text-[#1E2330] border-[1.5px] border-[#1E2330] shadow-[0_3px_0_#1E2330] hover:-translate-y-0.5 active:translate-y-0.5 px-4 py-2.5 rounded-full flex items-center gap-2 font-extrabold text-xs transition-all cursor-pointer"
+          >
+            <img src="/assets/icon-santri.png" alt="" className="w-5 h-5 object-contain" />
+            Bersaudara
+          </Link>
           <button
             onClick={handleExportExcel}
             className="lt-btn-outline px-4 py-2.5 rounded-full flex items-center gap-2 font-extrabold text-xs cursor-pointer"
@@ -185,7 +205,14 @@ export default function SantriClient({ initialStudents, classes }: { initialStud
                         <div className="w-10 h-10 rounded-full bg-[#254F1A] text-[#D2E823] font-extrabold text-xs flex items-center justify-center shadow-xs">
                           {student.name.substring(0, 2).toUpperCase()}
                         </div>
-                        <span className="font-extrabold text-[#1E2330] text-sm">{student.name}</span>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-extrabold text-[#1E2330] text-sm">{student.name}</span>
+                          {student.wali_santri_id && waliCounts[String(student.wali_santri_id)] > 1 && (
+                            <span className="bg-[#E9C0E9] text-[#1E2330] border border-[#1E2330]/15 px-2 py-0.5 rounded-full text-[10px] font-extrabold">
+                              Bersaudara ({waliCounts[String(student.wali_santri_id)]})
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </td>
                     <td className="px-6 py-4 text-sm">

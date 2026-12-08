@@ -154,16 +154,162 @@ export async function deleteStudent(id: number) {
     
     await sql`DELETE FROM students WHERE id = ${id}`;
     
-    // Also delete the wali_santri user account
-    if (student.rows[0]?.wali_santri_id) {
-      await sql`DELETE FROM users WHERE id = ${student.rows[0].wali_santri_id}`;
+    // Also delete the wali_santri user account only if no siblings still reference it
+    const waliId = student.rows[0]?.wali_santri_id;
+    if (waliId) {
+      const remainingSiblings = await sql`
+        SELECT COUNT(*) as count FROM students WHERE wali_santri_id = ${waliId}
+      `;
+      if (Number(remainingSiblings.rows[0]?.count || 0) === 0) {
+        await sql`DELETE FROM users WHERE id = ${waliId}`;
+      }
     }
-    
+
     revalidatePath('/santri');
+    revalidatePath('/santri/bersaudara');
     return { success: true };
   } catch (error: any) {
     console.error('Error deleting student:', error);
     return { error: error.message || 'Gagal menghapus santri.' };
+  }
+}
+
+// ─── SIBLING (BERSAUDARA) MANAGEMENT ACTIONS ────────────────────
+
+export async function getSiblingManagementData() {
+  try {
+    const result = await sql`
+      SELECT
+        s.id,
+        s.name,
+        s.class,
+        s.parent_name,
+        s.phone,
+        s.address,
+        s.wali_santri_id,
+        u.name AS wali_account_name,
+        u.email AS wali_email
+      FROM students s
+      LEFT JOIN users u ON s.wali_santri_id = u.id
+      ORDER BY s.name ASC
+    `;
+    return result.rows;
+  } catch (error) {
+    console.error('Error fetching sibling management data:', error);
+    return [];
+  }
+}
+
+async function ensureUniqueWaliAccount(baseName: string, studentId: number) {
+  const cleanBase = baseName.toLowerCase().replace(/[^a-z0-9]/g, '') || 'santri';
+  let candidateEmail = `${cleanBase}_${studentId}@tpq.com`;
+  const existing = await sql`SELECT id FROM users WHERE email = ${candidateEmail}`;
+  if (existing.rows.length > 0) {
+    candidateEmail = `${cleanBase}_${studentId}_${Date.now()}@tpq.com`;
+  }
+
+  const userResult = await sql`
+    INSERT INTO users (name, email, password, role)
+    VALUES (${baseName}, ${candidateEmail}, 'password123', 'wali_santri')
+    RETURNING id;
+  `;
+  return Number(userResult.rows[0].id);
+}
+
+export async function linkStudentsAsSiblings(
+  primaryStudentId: number,
+  studentIdsToLink: number[]
+) {
+  if (!primaryStudentId || !studentIdsToLink || studentIdsToLink.length === 0) {
+    return { error: 'Pilih santri utama dan minimal satu santri yang ingin digabungkan.' };
+  }
+
+  try {
+    const primaryRes = await sql`
+      SELECT id, name, wali_santri_id FROM students WHERE id = ${primaryStudentId}
+    `;
+    if (primaryRes.rows.length === 0) {
+      return { error: 'Santri utama tidak ditemukan.' };
+    }
+
+    const primary = primaryRes.rows[0];
+    let targetWaliId = primary.wali_santri_id ? Number(primary.wali_santri_id) : null;
+
+    if (targetWaliId) {
+      const waliCheck = await sql`SELECT id FROM users WHERE id = ${targetWaliId}`;
+      if (waliCheck.rows.length === 0) {
+        targetWaliId = null;
+      }
+    }
+
+    if (!targetWaliId) {
+      targetWaliId = await ensureUniqueWaliAccount(primary.name, primary.id);
+      await sql`
+        UPDATE students SET wali_santri_id = ${targetWaliId} WHERE id = ${primary.id}
+      `;
+    }
+
+    let linkedCount = 0;
+    for (const sId of studentIdsToLink) {
+      if (Number(sId) === Number(primaryStudentId)) continue;
+      await sql`
+        UPDATE students SET wali_santri_id = ${targetWaliId} WHERE id = ${Number(sId)}
+      `;
+      linkedCount++;
+    }
+
+    revalidatePath('/santri');
+    revalidatePath('/santri/bersaudara');
+    revalidatePath('/bayar');
+    revalidatePath('/');
+    revalidatePath('/wali');
+
+    return { success: true, linkedCount, waliId: targetWaliId };
+  } catch (error: any) {
+    console.error('Error linking siblings:', error);
+    return { error: error.message || 'Gagal menggabungkan data bersaudara.' };
+  }
+}
+
+export async function unlinkStudentFromFamily(studentId: number) {
+  if (!studentId) return { error: 'Data santri tidak valid.' };
+
+  try {
+    const studentRes = await sql`
+      SELECT id, name, wali_santri_id FROM students WHERE id = ${studentId}
+    `;
+    if (studentRes.rows.length === 0) {
+      return { error: 'Santri tidak ditemukan.' };
+    }
+
+    const student = studentRes.rows[0];
+    if (!student.wali_santri_id) {
+      return { error: 'Santri ini belum terhubung ke kelompok saudara mana pun.' };
+    }
+
+    const familyRes = await sql`
+      SELECT COUNT(*) as count FROM students WHERE wali_santri_id = ${student.wali_santri_id}
+    `;
+    const familyCount = Number(familyRes.rows[0]?.count || 0);
+    if (familyCount <= 1) {
+      return { error: 'Santri ini sudah berdiri sendiri (tidak memiliki saudara terhubung).' };
+    }
+
+    const newWaliId = await ensureUniqueWaliAccount(student.name, student.id);
+    await sql`
+      UPDATE students SET wali_santri_id = ${newWaliId} WHERE id = ${student.id}
+    `;
+
+    revalidatePath('/santri');
+    revalidatePath('/santri/bersaudara');
+    revalidatePath('/bayar');
+    revalidatePath('/');
+    revalidatePath('/wali');
+
+    return { success: true };
+  } catch (error: any) {
+    console.error('Error unlinking sibling:', error);
+    return { error: error.message || 'Gagal memisahkan santri dari kelompok saudara.' };
   }
 }
 
