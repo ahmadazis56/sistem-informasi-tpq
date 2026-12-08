@@ -797,6 +797,163 @@ export async function saveProgressHafalan(formData: FormData) {
   }
 }
 
+export async function toggleProgressHafalan(
+  studentId: number,
+  surahName: string,
+  isMemorized: boolean
+) {
+  if (!studentId || !surahName) return { error: 'Data tidak lengkap.' };
+
+  const normalizeSurah = (name: string) =>
+    name.trim().toLowerCase().replace(/al-ghasyiyah/g, 'al-gasyiyah');
+
+  try {
+    const existingResult = await sql`
+      SELECT id, surah_name, status, notes
+      FROM progress_hafalan
+      WHERE student_id = ${studentId}
+    `;
+
+    const targetNorm = normalizeSurah(surahName);
+    const matches = existingResult.rows.filter(
+      (r: any) => normalizeSurah(String(r.surah_name || '')) === targetNorm
+    );
+
+    const nowIso = new Date().toISOString();
+
+    if (isMemorized) {
+      if (matches.length > 0) {
+        const primary = matches[0];
+        const nextStatus = primary.status === 'SEMPURNA' ? 'SEMPURNA' : 'LANCAR';
+        await sql`
+          UPDATE progress_hafalan
+          SET status = ${nextStatus}, created_at = CURRENT_TIMESTAMP
+          WHERE id = ${primary.id}
+        `;
+        revalidatePath('/progres');
+        revalidatePath('/wali');
+        revalidatePath('/wali/laporan');
+        return {
+          success: true,
+          status: nextStatus,
+          notes: primary.notes || '',
+          created_at: nowIso,
+        };
+      } else {
+        await sql`
+          INSERT INTO progress_hafalan (student_id, surah_name, status, notes)
+          VALUES (${studentId}, ${surahName}, 'LANCAR', '')
+        `;
+        revalidatePath('/progres');
+        revalidatePath('/wali');
+        revalidatePath('/wali/laporan');
+        return {
+          success: true,
+          status: 'LANCAR',
+          notes: '',
+          created_at: nowIso,
+        };
+      }
+    } else {
+      for (const row of matches) {
+        await sql`DELETE FROM progress_hafalan WHERE id = ${row.id}`;
+      }
+      revalidatePath('/progres');
+      revalidatePath('/wali');
+      revalidatePath('/wali/laporan');
+      return { success: true, status: null, notes: '', created_at: null };
+    }
+  } catch (error: any) {
+    console.error('Error toggling hafalan progress:', error);
+    return { error: error.message || 'Gagal memperbarui status hafalan.' };
+  }
+}
+
+export async function toggleProgressSholat(
+  studentId: number,
+  itemName: string,
+  isCompleted: boolean
+) {
+  if (!studentId || !itemName) return { error: 'Data tidak lengkap.' };
+
+  const prepItems = ['Wudhu', 'Lafaz Sebelum Azan', 'Azan', 'Doa Setelah Azan', 'Doa Sebelum Azan', 'Iqomah'];
+  const movementItems = ['Niat', 'Iftitah', 'Fatihah', 'Ayat', 'Ruku', "I'tidal", 'Sujud', 'Duduk diantara dua sujud', 'Tahiyat', 'Salam', 'Takbiratul Ihram', 'Al-Fatihah & Ayat', "Rukuk & I'tidal", 'Sujud & Duduk', 'Tasyahud & Salam'];
+  const zikirItems = ['Zikir', 'Doa', 'Doa Setelah Sholat'];
+
+  let category = 'Lainnya';
+  if (prepItems.some(i => i.toLowerCase() === itemName.toLowerCase())) {
+    category = 'Azan & Persiapan';
+  } else if (movementItems.some(i => i.toLowerCase() === itemName.toLowerCase())) {
+    category = 'Gerakan & Bacaan';
+  } else if (zikirItems.some(i => i.toLowerCase() === itemName.toLowerCase())) {
+    category = 'Zikir & Doa';
+  }
+
+  try {
+    const existingResult = await sql`
+      SELECT id, category, item_name, status, notes
+      FROM progress_sholat
+      WHERE student_id = ${studentId}
+    `;
+
+    const targetNorm = itemName.trim().toLowerCase();
+    const matches = existingResult.rows.filter(
+      (r: any) => String(r.item_name || '').trim().toLowerCase() === targetNorm
+    );
+
+    const nowIso = new Date().toISOString();
+
+    if (isCompleted) {
+      if (matches.length > 0) {
+        const primary = matches[0];
+        const nextStatus = primary.status === 'SEMPURNA' ? 'SEMPURNA' : 'LANCAR';
+        const resolvedCategory = primary.category || category;
+        await sql`
+          UPDATE progress_sholat
+          SET status = ${nextStatus}, category = ${resolvedCategory}, created_at = CURRENT_TIMESTAMP
+          WHERE id = ${primary.id}
+        `;
+        revalidatePath('/progres');
+        revalidatePath('/wali');
+        revalidatePath('/wali/laporan');
+        return {
+          success: true,
+          status: nextStatus,
+          category: resolvedCategory,
+          notes: primary.notes || '',
+          created_at: nowIso,
+        };
+      } else {
+        await sql`
+          INSERT INTO progress_sholat (student_id, category, item_name, status, notes)
+          VALUES (${studentId}, ${category}, ${itemName}, 'LANCAR', '')
+        `;
+        revalidatePath('/progres');
+        revalidatePath('/wali');
+        revalidatePath('/wali/laporan');
+        return {
+          success: true,
+          status: 'LANCAR',
+          category,
+          notes: '',
+          created_at: nowIso,
+        };
+      }
+    } else {
+      for (const row of matches) {
+        await sql`DELETE FROM progress_sholat WHERE id = ${row.id}`;
+      }
+      revalidatePath('/progres');
+      revalidatePath('/wali');
+      revalidatePath('/wali/laporan');
+      return { success: true, status: null, category, notes: '', created_at: null };
+    }
+  } catch (error: any) {
+    console.error('Error toggling sholat progress:', error);
+    return { error: error.message || 'Gagal memperbarui penilaian sholat.' };
+  }
+}
+
 export async function updateWaliProfile(formData: FormData, userId: number) {
   const name = formData.get('name') as string;
   const phone = formData.get('phone') as string;

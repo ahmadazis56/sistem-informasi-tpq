@@ -1,926 +1,1016 @@
 'use client';
 
-import { useState } from 'react';
-import { saveProgressIqro, saveProgressSholat, saveProgressHafalan } from '@/lib/actions';
+import { useState, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
+import { toggleProgressHafalan, toggleProgressSholat } from '@/lib/actions';
 import SearchableSelect from '@/components/SearchableSelect';
-import * as XLSX from 'xlsx';
 
-function formatDate(dateStr: string) {
+function formatDate(dateStr?: string | null) {
+  if (!dateStr) return '-';
   const date = new Date(dateStr);
-  return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
+  if (Number.isNaN(date.getTime())) return '-';
+  return new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(date);
 }
 
-const surahList = [
-  "Al-Fatihah", "Al-Baqarah", "Ali 'Imran", "An-Nisa'", "Al-Ma'idah", "Al-An'am", "Al-A'raf", "Al-Anfal", "At-Taubah", "Yunus", "Hud", "Yusuf", "Ar-Ra'd", "Ibrahim", "Al-Hijr", "An-Nahl", "Al-Isra'", "Al-Kahf", "Maryam", "Ta Ha", "Al-Anbiya'", "Al-Hajj", "Al-Mu'minun", "An-Nur", "Al-Furqan", "Asy-Syu'ara'", "An-Naml", "Al-Qasas", "Al-'Ankabut", "Ar-Rum", "Luqman", "As-Sajdah", "Al-Ahzab", "Saba'", "Fatir", "Ya Sin", "As-Saffat", "Sad", "Az-Zumar", "Ghafir", "Fussilat", "Asy-Syura", "Az-Zukhruf", "Ad-Dukhan", "Al-Jasiyah", "Al-Ahqaf", "Muhammad", "Al-Fath", "Al-Hujurat", "Qaf", "Az-Zariyat", "At-Tur", "An-Najm", "Al-Qamar", "Ar-Rahman", "Al-Waqi'ah", "Al-Hadid", "Al-Mujadilah", "Al-Hasyr", "Al-Mumtahanah", "As-Saff", "Al-Jumu'ah", "Al-Munafiqun", "At-Tagabun", "At-Talaq", "At-Tahrim", "Al-Mulk", "Al-Qalam", "Al-Haqqah", "Al-Ma'arij", "Nuh", "Al-Jinn", "Al-Muzzammil", "Al-Muddassir", "Al-Qiyamah", "Al-Insan", "Al-Mursalat", "An-Naba'", "An-Nazi'at", "'Abasa", "At-Takwir", "Al-Infitar", "Al-Mutaffifin", "Al-Insyiqaq", "Al-Buruj", "At-Tariq", "Al-A'la", "Al-Gasyiyah", "Al-Fajr", "Al-Balad", "Asy-Syams", "Al-Lail", "Ad-Duha", "Asy-Syarh", "At-Tin", "Al-'Alaq", "Al-Qadr", "Al-Bayyinah", "Az-Zalzalah", "Al-'Adiyat", "Al-Qari'ah", "At-Takasur", "Al-'Asr", "Al-Humazah", "Al-Fil", "Quraisy", "Al-Ma'un", "Al-Kausar", "Al-Kafirun", "An-Nasr", "Al-Lahab", "Al-Ikhlas", "Al-Falaq", "An-Nas"
-];
+function normalizeSurah(name: string) {
+  return name.trim().toLowerCase().replace(/al-ghasyiyah/g, 'al-gasyiyah');
+}
+
+function isPassedStatus(status?: string | null) {
+  if (!status) return false;
+  const upper = status.trim().toUpperCase();
+  return upper === 'LANCAR' || upper === 'SEMPURNA' || upper === 'LULUS';
+}
 
 const surahsJuz30 = [
-  "An-Naba'", "An-Nazi'at", "'Abasa", "At-Takwir", "Al-Infitar",
-  "Al-Mutaffifin", "Al-Insyiqaq", "Al-Buruj", "At-Tariq", "Al-A'la",
-  "Al-Ghasyiyah", "Al-Fajr", "Al-Balad", "Asy-Syams", "Al-Lail",
-  "Ad-Duha", "Asy-Syarh", "At-Tin", "Al-'Alaq", "Al-Qadr",
-  "Al-Bayyinah", "Az-Zalzalah", "Al-'Adiyat", "Al-Qari'ah", "At-Takasur",
-  "Al-'Asr", "Al-Humazah", "Al-Fil", "Quraisy", "Al-Ma'un",
-  "Al-Kausar", "Al-Kafirun", "An-Nasr", "Al-Lahab", "Al-Ikhlas",
-  "Al-Falaq", "An-Nas"
+  { number: 78, name: "An-Naba'" },
+  { number: 79, name: "An-Nazi'at" },
+  { number: 80, name: "'Abasa" },
+  { number: 81, name: "At-Takwir" },
+  { number: 82, name: "Al-Infitar" },
+  { number: 83, name: "Al-Mutaffifin" },
+  { number: 84, name: "Al-Insyiqaq" },
+  { number: 85, name: "Al-Buruj" },
+  { number: 86, name: "At-Tariq" },
+  { number: 87, name: "Al-A'la" },
+  { number: 88, name: "Al-Ghasyiyah" },
+  { number: 89, name: "Al-Fajr" },
+  { number: 90, name: "Al-Balad" },
+  { number: 91, name: "Asy-Syams" },
+  { number: 92, name: "Al-Lail" },
+  { number: 93, name: "Ad-Duha" },
+  { number: 94, name: "Asy-Syarh" },
+  { number: 95, name: "At-Tin" },
+  { number: 96, name: "Al-'Alaq" },
+  { number: 97, name: "Al-Qadr" },
+  { number: 98, name: "Al-Bayyinah" },
+  { number: 99, name: "Az-Zalzalah" },
+  { number: 100, name: "Al-'Adiyat" },
+  { number: 101, name: "Al-Qari'ah" },
+  { number: 102, name: "At-Takasur" },
+  { number: 103, name: "Al-'Asr" },
+  { number: 104, name: "Al-Humazah" },
+  { number: 105, name: "Al-Fil" },
+  { number: 106, name: "Quraisy" },
+  { number: 107, name: "Al-Ma'un" },
+  { number: 108, name: "Al-Kausar" },
+  { number: 109, name: "Al-Kafirun" },
+  { number: 110, name: "An-Nasr" },
+  { number: 111, name: "Al-Lahab" },
+  { number: 112, name: "Al-Ikhlas" },
+  { number: 113, name: "Al-Falaq" },
+  { number: 114, name: "An-Nas" },
 ];
 
-const sholatMaterials = [
-  'Wudhu',
-  'Lafaz Sebelum Azan',
-  'Azan',
-  'Doa Setelah Azan',
-  'Iqomah',
-  'Niat',
-  'Iftitah',
-  'Fatihah',
-  'Ayat',
-  'Ruku',
-  'I\'tidal',
-  'Sujud',
-  'Duduk diantara dua sujud',
-  'Tahiyat',
-  'Salam',
-  'Zikir',
-  'Doa'
+const sholatGroups = [
+  {
+    name: 'Azan & Persiapan',
+    items: ['Wudhu', 'Lafaz Sebelum Azan', 'Azan', 'Doa Setelah Azan', 'Iqomah'],
+  },
+  {
+    name: 'Gerakan & Bacaan',
+    items: [
+      'Niat',
+      'Iftitah',
+      'Fatihah',
+      'Ayat',
+      'Ruku',
+      "I'tidal",
+      'Sujud',
+      'Duduk diantara dua sujud',
+      'Tahiyat',
+      'Salam',
+    ],
+  },
+  {
+    name: 'Zikir & Doa',
+    items: ['Zikir', 'Doa'],
+  },
 ];
 
-export default function ProgresClient({ students, iqroProgress, sholatProgress, hafalanProgress }: { students: any[], iqroProgress: any[], sholatProgress: any[], hafalanProgress: any[] }) {
-  const [activeTab, setActiveTab] = useState<'iqro' | 'hafalan' | 'sholat' | 'laporan'>('iqro');
-  const [selectedLevel, setSelectedLevel] = useState("Iqra' 1");
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null);
+const standardSholatItems = sholatGroups.flatMap((g) => g.items);
 
-  // Student report states
-  const [reportStudentId, setReportStudentId] = useState<string | number>('');
-  const [reportSubTab, setReportSubTab] = useState<'iqro' | 'hafalan' | 'sholat'>('iqro');
-  const [expandedSurah, setExpandedSurah] = useState<string | null>(null);
+export default function ProgresClient({
+  students,
+  sholatProgress,
+  hafalanProgress,
+}: {
+  students: any[];
+  sholatProgress: any[];
+  hafalanProgress: any[];
+}) {
+  const router = useRouter();
+  const [activeTab, setActiveTab] = useState<'hafalan' | 'sholat'>('hafalan');
 
-  const selectedStudent = students.find(s => String(s.id) === String(reportStudentId));
-  const studentIqro = iqroProgress.filter(p => String(p.student_id) === String(reportStudentId));
-  const studentHafalan = hafalanProgress.filter(p => String(p.student_id) === String(reportStudentId));
-  const studentSholat = sholatProgress.filter(p => String(p.student_id) === String(reportStudentId));
+  // Local state initialized from existing DB records (never mutates DB unless user clicks)
+  const [hafalanList, setHafalanList] = useState<any[]>(hafalanProgress);
+  const [sholatList, setSholatList] = useState<any[]>(sholatProgress);
 
-  const memorizedSurahs = studentHafalan.filter(
-    (h: any) => h.status === 'SEMPURNA' || h.status === 'LANCAR'
+  // Selected student state
+  const [selectedStudentId, setSelectedStudentId] = useState<string | number>('');
+  const [studentSearch, setStudentSearch] = useState('');
+  const [classFilter, setClassFilter] = useState('Semua');
+
+  // Checklist filters
+  const [itemSearch, setItemSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'semua' | 'sudah' | 'belum'>('semua');
+  const [surahOrder, setSurahOrder] = useState<'pendek' | 'mushaf'>('pendek');
+
+  // Loading & toast feedback
+  const [savingKeys, setSavingKeys] = useState<Record<string, boolean>>({});
+  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const classes = useMemo(() => {
+    const unique = Array.from(new Set(students.map((s) => s.class).filter(Boolean)));
+    return unique.sort();
+  }, [students]);
+
+  const selectedStudent = useMemo(
+    () => students.find((s) => String(s.id) === String(selectedStudentId)) || null,
+    [students, selectedStudentId]
   );
-  const totalMemorized = memorizedSurahs.length;
-  const percentage = surahsJuz30.length > 0 ? Math.round((totalMemorized / surahsJuz30.length) * 100) : 0;
 
-  const handleExportExcelAll = () => {
-    const exportData = students.map(student => {
-      const studentIqroList = iqroProgress.filter(p => String(p.student_id) === String(student.id));
-      const latestIqro = studentIqroList[0];
+  // Count passed items per student for sidebar progress badges
+  const studentCounts = useMemo(() => {
+    const hafalanMap: Record<string, number> = {};
+    const sholatMap: Record<string, number> = {};
 
-      const studentHafalanList = hafalanProgress.filter(p => String(p.student_id) === String(student.id));
-      const memorized = studentHafalanList.filter(
-        (h: any) => h.status === 'SEMPURNA' || h.status === 'LANCAR'
-      );
+    const hafalanSeen = new Set<string>();
+    for (const h of hafalanList) {
+      if (!isPassedStatus(h.status)) continue;
+      const key = `${h.student_id}:${normalizeSurah(String(h.surah_name || ''))}`;
+      if (hafalanSeen.has(key)) continue;
+      hafalanSeen.add(key);
+      const sid = String(h.student_id);
+      hafalanMap[sid] = (hafalanMap[sid] || 0) + 1;
+    }
 
-      const studentSholatList = sholatProgress.filter(p => String(p.student_id) === String(student.id));
-      const sholatCompleted = studentSholatList.filter((s: any) => s.status === 'SEMPURNA' || s.status === 'LANCAR');
+    const sholatSeen = new Set<string>();
+    for (const s of sholatList) {
+      if (!isPassedStatus(s.status)) continue;
+      const key = `${s.student_id}:${String(s.item_name || '').trim().toLowerCase()}`;
+      if (sholatSeen.has(key)) continue;
+      sholatSeen.add(key);
+      const sid = String(s.student_id);
+      sholatMap[sid] = (sholatMap[sid] || 0) + 1;
+    }
 
-      return {
-        'Nama Santri': student.name,
-        'Kelas': student.class || '-',
-        'Orang Tua/Wali': student.parent_name || '-',
-        'Jilid/Tingkat Mengaji': latestIqro ? latestIqro.level : 'Belum Ada',
-        'Halaman/Surah Mengaji': latestIqro ? latestIqro.page_surah : '-',
-        'Jumlah Hafalan Juz 30 (Surah)': memorized.length,
-        'Hafalan Surah List': memorized.map(m => m.surah_name).join(', ') || '-',
-        'Materi Sholat Lulus': sholatCompleted.length,
-      };
+    return { hafalanMap, sholatMap };
+  }, [hafalanList, sholatList]);
+
+  const filteredStudents = useMemo(() => {
+    return students.filter((s) => {
+      const matchName = s.name.toLowerCase().includes(studentSearch.toLowerCase());
+      const matchClass = classFilter === 'Semua' || s.class === classFilter;
+      return matchName && matchClass;
     });
+  }, [students, studentSearch, classFilter]);
 
-    const worksheet = XLSX.utils.json_to_sheet(exportData);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Laporan Progres Santri');
-    XLSX.writeFile(workbook, `Laporan_Progres_Santri_${new Date().toISOString().split('T')[0]}.xlsx`);
+  // Selected student's existing records mapped for O(1) lookup
+  const studentHafalanMap = useMemo(() => {
+    const map = new Map<string, any>();
+    if (!selectedStudent) return map;
+    for (const h of hafalanList) {
+      if (String(h.student_id) !== String(selectedStudent.id)) continue;
+      const key = normalizeSurah(String(h.surah_name || ''));
+      if (!map.has(key)) {
+        map.set(key, h);
+      }
+    }
+    return map;
+  }, [hafalanList, selectedStudent]);
+
+  const studentSholatMap = useMemo(() => {
+    const map = new Map<string, any>();
+    if (!selectedStudent) return map;
+    for (const s of sholatList) {
+      if (String(s.student_id) !== String(selectedStudent.id)) continue;
+      const key = String(s.item_name || '').trim().toLowerCase();
+      if (!map.has(key)) {
+        map.set(key, s);
+      }
+    }
+    return map;
+  }, [sholatList, selectedStudent]);
+
+  // Extra legacy sholat items (if any exist in DB outside the 17 standard items)
+  const extraSholatItems = useMemo(() => {
+    if (!selectedStudent) return [];
+    const standardSet = new Set(standardSholatItems.map((i) => i.toLowerCase()));
+    const extras: string[] = [];
+    for (const s of sholatList) {
+      if (String(s.student_id) !== String(selectedStudent.id)) continue;
+      const name = String(s.item_name || '').trim();
+      if (name && !standardSet.has(name.toLowerCase()) && !extras.some((e) => e.toLowerCase() === name.toLowerCase())) {
+        extras.push(name);
+      }
+    }
+    return extras;
+  }, [sholatList, selectedStudent]);
+
+  // Ordered & filtered surah list
+  const displayedSurahs = useMemo(() => {
+    const base = surahOrder === 'pendek' ? [...surahsJuz30].reverse() : surahsJuz30;
+    return base.filter((surah) => {
+      const matchSearch =
+        surah.name.toLowerCase().includes(itemSearch.toLowerCase()) ||
+        String(surah.number).includes(itemSearch.trim());
+      if (!matchSearch) return false;
+
+      const record = studentHafalanMap.get(normalizeSurah(surah.name));
+      const passed = isPassedStatus(record?.status);
+      if (statusFilter === 'sudah') return passed;
+      if (statusFilter === 'belum') return !passed;
+      return true;
+    });
+  }, [surahOrder, itemSearch, statusFilter, studentHafalanMap]);
+
+  // Filtered sholat groups
+  const displayedSholatGroups = useMemo(() => {
+    const allGroups =
+      extraSholatItems.length > 0
+        ? [...sholatGroups, { name: 'Data Tersimpan Lainnya', items: extraSholatItems }]
+        : sholatGroups;
+
+    return allGroups
+      .map((group) => ({
+        ...group,
+        items: group.items.filter((item) => {
+          const matchSearch = item.toLowerCase().includes(itemSearch.toLowerCase());
+          if (!matchSearch) return false;
+
+          const record = studentSholatMap.get(item.toLowerCase());
+          const passed = isPassedStatus(record?.status);
+          if (statusFilter === 'sudah') return passed;
+          if (statusFilter === 'belum') return !passed;
+          return true;
+        }),
+      }))
+      .filter((group) => group.items.length > 0);
+  }, [extraSholatItems, itemSearch, statusFilter, studentSholatMap]);
+
+  // Current student stats
+  const hafalanPassedCount = useMemo(() => {
+    if (!selectedStudent) return 0;
+    return surahsJuz30.filter((s) => isPassedStatus(studentHafalanMap.get(normalizeSurah(s.name))?.status)).length;
+  }, [selectedStudent, studentHafalanMap]);
+
+  const totalSholatItems = standardSholatItems.length + extraSholatItems.length;
+  const sholatPassedCount = useMemo(() => {
+    if (!selectedStudent) return 0;
+    const allItems = [...standardSholatItems, ...extraSholatItems];
+    return allItems.filter((item) => isPassedStatus(studentSholatMap.get(item.toLowerCase())?.status)).length;
+  }, [selectedStudent, studentSholatMap, extraSholatItems]);
+
+  const showToast = (type: 'success' | 'error', text: string) => {
+    setMessage({ type, text });
+    setTimeout(() => {
+      setMessage((prev) => (prev?.text === text ? null : prev));
+    }, 2500);
   };
 
-  const handleExportExcelStudent = () => {
+  // Toggle Hafalan (1-click check, confirmed uncheck to protect existing data)
+  const handleToggleHafalan = async (surahName: string) => {
     if (!selectedStudent) return;
+    const normKey = normalizeSurah(surahName);
+    const loadingKey = `hafalan:${selectedStudent.id}:${normKey}`;
+    if (savingKeys[loadingKey]) return;
 
-    const iqroData = studentIqro.map(p => ({
-      'Tanggal': p.created_at ? new Date(p.created_at).toLocaleDateString('id-ID') : '-',
-      'Level': p.level,
-      'Halaman/Surah': p.page_surah,
-      'Catatan': p.notes || '-'
-    }));
+    const existing = studentHafalanMap.get(normKey);
+    const currentlyPassed = isPassedStatus(existing?.status);
+    const nextMemorized = !currentlyPassed;
 
-    const hafalanData = studentHafalan.map(h => ({
-      'Tanggal': h.created_at ? new Date(h.created_at).toLocaleDateString('id-ID') : '-',
-      'Nama Surah': h.surah_name,
-      'Status': h.status,
-      'Catatan': h.notes || '-'
-    }));
-
-    const sholatData = studentSholat.map(s => ({
-      'Tanggal': s.created_at ? new Date(s.created_at).toLocaleDateString('id-ID') : '-',
-      'Materi': s.item_name,
-      'Status': s.status,
-      'Catatan': s.notes || '-'
-    }));
-
-    const workbook = XLSX.utils.book_new();
-
-    const iqroWS = XLSX.utils.json_to_sheet(iqroData.length ? iqroData : [{'Info': 'Belum ada data'}]);
-    XLSX.utils.book_append_sheet(workbook, iqroWS, 'Iqro & Quran');
-
-    const hafalanWS = XLSX.utils.json_to_sheet(hafalanData.length ? hafalanData : [{'Info': 'Belum ada data'}]);
-    XLSX.utils.book_append_sheet(workbook, hafalanWS, 'Hafalan Juz 30');
-
-    const sholatWS = XLSX.utils.json_to_sheet(sholatData.length ? sholatData : [{'Info': 'Belum ada data'}]);
-    XLSX.utils.book_append_sheet(workbook, sholatWS, 'Penilaian Sholat');
-
-    XLSX.writeFile(workbook, `Progres_${selectedStudent.name.replace(/[^a-zA-Z0-9]/g, '_')}.xlsx`);
-  };
-
-  // Group students by class
-  const studentsByClass = students.reduce((acc: Record<string, any[]>, student: any) => {
-    const className = student.class || 'Tanpa Kelas';
-    if (!acc[className]) {
-      acc[className] = [];
+    if (!nextMemorized) {
+      const confirmed = window.confirm(
+        `Batalkan tanda hafal surah ${surahName} untuk ${selectedStudent.name}?`
+      );
+      if (!confirmed) return;
     }
-    acc[className].push(student);
-    return acc;
-  }, {});
 
-  // Sholat Categories
-  const sholatCategories = [
-    {
-      name: 'Azan & Persiapan',
-      items: ['Doa Sebelum Azan', 'Azan', 'Iqomah']
-    },
-    {
-      name: 'Gerakan & Bacaan',
-      items: ['Takbiratul Ihram', 'Al-Fatihah & Ayat', 'Rukuk & I\'tidal', 'Sujud & Duduk', 'Tasyahud & Salam']
-    },
-    {
-      name: 'Zikir & Doa',
-      items: ['Zikir', 'Doa Setelah Sholat']
-    }
-  ];
+    setSavingKeys((prev) => ({ ...prev, [loadingKey]: true }));
 
-  const handleIqroSubmit = async (formData: FormData) => {
-    setLoading(true);
-    setMessage(null);
-    const result = await saveProgressIqro(formData);
-    
+    const result = await toggleProgressHafalan(Number(selectedStudent.id), surahName, nextMemorized);
+
     if (result?.error) {
-      setMessage({ type: 'error', text: result.error });
+      showToast('error', result.error);
     } else {
-      setMessage({ type: 'success', text: 'Progres Iqro/Quran berhasil disimpan.' });
-      setTimeout(() => window.location.reload(), 1500);
+      setHafalanList((prev) => {
+        const filtered = prev.filter(
+          (h) =>
+            !(
+              String(h.student_id) === String(selectedStudent.id) &&
+              normalizeSurah(String(h.surah_name || '')) === normKey
+            )
+        );
+        if (nextMemorized) {
+          return [
+            {
+              student_id: Number(selectedStudent.id),
+              student_name: selectedStudent.name,
+              student_class: selectedStudent.class,
+              surah_name: surahName,
+              status: result.status || 'LANCAR',
+              notes: result.notes ?? existing?.notes ?? '',
+              created_at: result.created_at || new Date().toISOString(),
+            },
+            ...filtered,
+          ];
+        }
+        return filtered;
+      });
+      showToast(
+        'success',
+        nextMemorized
+          ? `${surahName} (${selectedStudent.name}) ditandai sudah hafal.`
+          : `Tanda hafal ${surahName} (${selectedStudent.name}) dibatalkan.`
+      );
+      router.refresh();
     }
-    setLoading(false);
+
+    setSavingKeys((prev) => ({ ...prev, [loadingKey]: false }));
   };
 
-  const handleHafalanSubmit = async (formData: FormData) => {
-    setLoading(true);
-    setMessage(null);
-    const result = await saveProgressHafalan(formData);
-    
-    if (result?.error) {
-      setMessage({ type: 'error', text: result.error });
-    } else {
-      setMessage({ type: 'success', text: 'Progres hafalan Juz 30 berhasil disimpan.' });
-      setTimeout(() => window.location.reload(), 1500);
+  // Toggle Sholat (1-click check, confirmed uncheck to protect existing data)
+  const handleToggleSholat = async (itemName: string) => {
+    if (!selectedStudent) return;
+    const normKey = itemName.trim().toLowerCase();
+    const loadingKey = `sholat:${selectedStudent.id}:${normKey}`;
+    if (savingKeys[loadingKey]) return;
+
+    const existing = studentSholatMap.get(normKey);
+    const currentlyPassed = isPassedStatus(existing?.status);
+    const nextCompleted = !currentlyPassed;
+
+    if (!nextCompleted) {
+      const confirmed = window.confirm(
+        `Batalkan tanda lulus "${itemName}" untuk ${selectedStudent.name}?`
+      );
+      if (!confirmed) return;
     }
-    setLoading(false);
+
+    setSavingKeys((prev) => ({ ...prev, [loadingKey]: true }));
+
+    const result = await toggleProgressSholat(Number(selectedStudent.id), itemName, nextCompleted);
+
+    if (result?.error) {
+      showToast('error', result.error);
+    } else {
+      setSholatList((prev) => {
+        const filtered = prev.filter(
+          (s) =>
+            !(
+              String(s.student_id) === String(selectedStudent.id) &&
+              String(s.item_name || '').trim().toLowerCase() === normKey
+            )
+        );
+        if (nextCompleted) {
+          return [
+            {
+              student_id: Number(selectedStudent.id),
+              student_name: selectedStudent.name,
+              student_class: selectedStudent.class,
+              category: result.category || existing?.category || 'Lainnya',
+              item_name: itemName,
+              status: result.status || 'LANCAR',
+              notes: result.notes ?? existing?.notes ?? '',
+              created_at: result.created_at || new Date().toISOString(),
+            },
+            ...filtered,
+          ];
+        }
+        return filtered;
+      });
+      showToast(
+        'success',
+        nextCompleted
+          ? `${itemName} (${selectedStudent.name}) ditandai lulus.`
+          : `Tanda lulus ${itemName} (${selectedStudent.name}) dibatalkan.`
+      );
+      router.refresh();
+    }
+
+    setSavingKeys((prev) => ({ ...prev, [loadingKey]: false }));
   };
 
-  const handleSholatSubmit = async (formData: FormData) => {
-    setLoading(true);
-    setMessage(null);
-    const result = await saveProgressSholat(formData);
-    
-    if (result?.error) {
-      setMessage({ type: 'error', text: result.error });
-    } else {
-      setMessage({ type: 'success', text: 'Penilaian Sholat berhasil disimpan.' });
-      setTimeout(() => window.location.reload(), 1500);
-    }
-    setLoading(false);
-  };
+  const activePassedCount = activeTab === 'hafalan' ? hafalanPassedCount : sholatPassedCount;
+  const activeTotalCount = activeTab === 'hafalan' ? surahsJuz30.length : totalSholatItems;
+  const activeRemainingCount = Math.max(0, activeTotalCount - activePassedCount);
+  const activePercent =
+    activeTotalCount > 0 ? Math.round((activePassedCount / activeTotalCount) * 100) : 0;
 
   return (
     <div className="space-y-6">
+      {/* Page Header */}
       <div>
         <h2 className="text-2xl font-extrabold text-white tracking-tight">Progres Belajar</h2>
-        <p className="text-zinc-400 text-sm font-medium">Catat perkembangan mengaji, hafalan Juz 30, dan penilaian ibadah sholat santri.</p>
+        <p className="text-zinc-400 text-sm font-medium">
+          Pilih santri lalu tinggal centang surah Juz 30 atau materi sholat yang sudah dikuasai.
+        </p>
       </div>
 
-      {/* Tabs */}
-      <div className="flex flex-wrap bg-zinc-950 rounded-2xl shadow-xl p-1.5 border border-zinc-800 gap-1 sm:gap-0">
+      {/* 2 Tabs Only: Hafalan Juz 30 & Penilaian Sholat */}
+      <div className="flex bg-zinc-950 rounded-2xl shadow-xl p-1.5 border border-zinc-800 gap-1.5">
         <button
-          onClick={() => setActiveTab('iqro')}
-          className={`flex-1 min-w-[120px] py-3 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2 ${
-            activeTab === 'iqro' ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25' : 'text-zinc-400 hover:text-white'
-          }`}
-        >
-          <span className="material-symbols-outlined text-[18px]">auto_stories</span>
-          Iqro & Quran
-        </button>
-        <button
-          onClick={() => setActiveTab('hafalan')}
-          className={`flex-1 min-w-[120px] py-3 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2 ${
-            activeTab === 'hafalan' ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25' : 'text-zinc-400 hover:text-white'
+          onClick={() => {
+            setActiveTab('hafalan');
+            setItemSearch('');
+            setStatusFilter('semua');
+          }}
+          className={`flex-1 py-3 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer ${
+            activeTab === 'hafalan'
+              ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25'
+              : 'text-zinc-400 hover:text-white'
           }`}
         >
           <span className="material-symbols-outlined text-[18px]">menu_book</span>
           Hafalan Juz 30
         </button>
         <button
-          onClick={() => setActiveTab('sholat')}
-          className={`flex-1 min-w-[120px] py-3 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2 ${
-            activeTab === 'sholat' ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25' : 'text-zinc-400 hover:text-white'
+          onClick={() => {
+            setActiveTab('sholat');
+            setItemSearch('');
+            setStatusFilter('semua');
+          }}
+          className={`flex-1 py-3 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer ${
+            activeTab === 'sholat'
+              ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25'
+              : 'text-zinc-400 hover:text-white'
           }`}
         >
           <span className="material-symbols-outlined text-[18px]">man_4</span>
           Penilaian Sholat
         </button>
-        <button
-          onClick={() => setActiveTab('laporan')}
-          className={`flex-1 min-w-[120px] py-3 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2 ${
-            activeTab === 'laporan' ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25' : 'text-zinc-400 hover:text-white'
-          }`}
-        >
-          <span className="material-symbols-outlined text-[18px]">analytics</span>
-          Laporan & Riwayat
-        </button>
       </div>
 
+      {/* Toast Feedback */}
       {message && (
-        <div className={`p-4 rounded-2xl flex items-center gap-2 text-xs font-semibold border ${message.type === 'success' ? 'bg-emerald-950/60 border-emerald-800 text-emerald-300' : 'bg-red-950/60 border-red-800 text-red-300'}`}>
-          <span className="material-symbols-outlined text-[20px]">{message.type === 'success' ? 'check_circle' : 'error'}</span>
+        <div
+          className={`p-3.5 rounded-2xl flex items-center gap-2 text-xs font-semibold border ${
+            message.type === 'success'
+              ? 'bg-emerald-950/60 border-emerald-800 text-emerald-300'
+              : 'bg-red-950/60 border-red-800 text-red-300'
+          }`}
+        >
+          <span className="material-symbols-outlined text-[18px]">
+            {message.type === 'success' ? 'check_circle' : 'error'}
+          </span>
           {message.text}
         </div>
       )}
 
-      {/* Iqro / Quran Tab */}
-      {activeTab === 'iqro' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-zinc-900/90 rounded-3xl p-6 shadow-xl border border-zinc-800">
-            <h3 className="font-bold text-white mb-6 flex items-center gap-2 text-base">
-              <span className="material-symbols-outlined text-emerald-400">edit_document</span>
-              Input Progres Mengaji
-            </h3>
-            
-            <form action={handleIqroSubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Pilih Santri</label>
-                <SearchableSelect 
-                  options={students} 
-                  name="student_id" 
-                  required 
-                  placeholder="-- Pilih/Cari Santri --"
-                />
-              </div>
+      {/* Mobile Quick Student Switcher */}
+      <div className="lg:hidden bg-zinc-900/90 rounded-3xl p-4 shadow-xl border border-zinc-800 space-y-2">
+        <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400">
+          Pilih / Ganti Santri
+        </label>
+        <SearchableSelect
+          options={students}
+          name="mobile_student_id"
+          placeholder="-- Pilih/Cari Nama Santri --"
+          defaultValue={selectedStudentId}
+          onSelect={(val) => setSelectedStudentId(val)}
+        />
+      </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Jilid / Tingkat</label>
-                  <select name="level" value={selectedLevel} onChange={(e) => setSelectedLevel(e.target.value)} required className="w-full px-4 py-3 border border-zinc-800 text-white rounded-2xl outline-none bg-zinc-950/90 text-sm cursor-pointer">
-                    <option value="Iqra' 1" className="bg-zinc-950 text-white">Iqra' 1</option>
-                    <option value="Iqra' 2" className="bg-zinc-950 text-white">Iqra' 2</option>
-                    <option value="Iqra' 3" className="bg-zinc-950 text-white">Iqra' 3</option>
-                    <option value="Iqra' 4" className="bg-zinc-950 text-white">Iqra' 4</option>
-                    <option value="Iqra' 5" className="bg-zinc-950 text-white">Iqra' 5</option>
-                    <option value="Iqra' 6" className="bg-zinc-950 text-white">Iqra' 6</option>
-                    <option value="Al-Quran" className="bg-zinc-950 text-white">Al-Quran</option>
-                    <option value="Tajwid" className="bg-zinc-950 text-white">Tajwid</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Halaman / Surah</label>
-                  <select name="page_surah" required className="w-full px-4 py-3 border border-zinc-800 text-white rounded-2xl outline-none bg-zinc-950/90 text-sm cursor-pointer">
-                    <option value="" className="bg-zinc-950 text-white">-- Pilih Halaman/Surah --</option>
-                    {selectedLevel.includes("Iqra") ? (
-                      Array.from({length: 45}, (_, i) => (
-                        <option key={`hal-${i+1}`} value={`Halaman ${i+1}`} className="bg-zinc-950 text-white">Halaman {i+1}</option>
-                      ))
-                    ) : (
-                      surahList.map((surah, idx) => (
-                        <option key={surah} value={`Surah ${idx+1}: ${surah}`} className="bg-zinc-950 text-white">Surah {idx+1}: {surah}</option>
-                      ))
-                    )}
-                  </select>
-                </div>
-              </div>
-
-              {!selectedLevel.includes("Iqra") && (
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Ayat</label>
-                  <input
-                    type="text"
-                    name="ayat"
-                    placeholder="Contoh: 1-5, 10, atau Full"
-                    className="w-full px-4 py-3 border border-zinc-800 text-white rounded-2xl outline-none bg-zinc-950/90 text-sm placeholder-zinc-500"
-                  />
-                </div>
-              )}
-
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Catatan Tambahan (Opsional)</label>
-                <textarea name="notes" rows={3} placeholder="Evaluasi kelancaran, tajwid, dll..." className="w-full px-4 py-3 border border-zinc-800 text-white rounded-2xl outline-none bg-zinc-950/90 text-sm placeholder-zinc-500"></textarea>
-              </div>
-
-              <button type="submit" disabled={loading} className="w-full bg-gradient-to-r from-emerald-500 to-teal-500 text-white py-3 rounded-2xl font-bold text-xs hover:from-emerald-400 hover:to-teal-400 transition-all mt-2 shadow-md shadow-emerald-500/20">
-                {loading ? 'Menyimpan...' : 'Simpan Progres'}
-              </button>
-            </form>
-          </div>
-
-          <div className="bg-zinc-900/90 rounded-3xl p-6 shadow-xl border border-zinc-800">
-            <h3 className="font-bold text-white mb-4 flex items-center gap-2 text-base">
-              <span className="material-symbols-outlined text-emerald-400">history</span>
-              Riwayat Progres Terakhir
-            </h3>
-            
-            <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
-              {iqroProgress.length === 0 ? (
-                <p className="text-zinc-500 text-sm text-center py-4">Belum ada riwayat progres.</p>
-              ) : (
-                iqroProgress.slice(0, 10).map((prog, i) => (
-                  <div key={i} className="p-4 border border-zinc-800/80 rounded-2xl bg-zinc-950/80">
-                    <div className="flex justify-between items-start mb-2">
-                      <div>
-                        <p className="font-bold text-white text-sm">{prog.student_name}</p>
-                        <p className="text-xs text-zinc-400">{formatDate(prog.created_at)}</p>
-                      </div>
-                      <span className="bg-emerald-950/80 text-emerald-400 px-2.5 py-0.5 rounded-full text-xs font-bold border border-emerald-500/30">
-                        {prog.level}
-                      </span>
-                    </div>
-                    <p className="font-semibold text-zinc-200 text-sm mb-1">{prog.page_surah}</p>
-                    {prog.notes && <p className="text-xs text-zinc-400 italic">"{prog.notes}"</p>}
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Hafalan Juz 30 Tab */}
-      {activeTab === 'hafalan' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-zinc-900/90 rounded-3xl p-6 shadow-xl border border-zinc-800">
-            <h3 className="font-bold text-white mb-6 flex items-center gap-2 text-base">
-              <span className="material-symbols-outlined text-emerald-400">edit_document</span>
-              Input Progres Hafalan Juz 30
-            </h3>
-            
-            <form action={handleHafalanSubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Pilih Santri</label>
-                <SearchableSelect 
-                  options={students} 
-                  name="student_id" 
-                  required 
-                  placeholder="-- Pilih/Cari Santri --"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Pilih Surah (Juz 30)</label>
-                <select name="surah_name" required className="w-full px-4 py-3 border border-zinc-800 text-white rounded-2xl outline-none bg-zinc-950/90 text-sm cursor-pointer">
-                  <option value="" className="bg-zinc-950 text-white">-- Pilih Surah --</option>
-                  {surahsJuz30.map(surah => (
-                    <option key={surah} value={surah} className="bg-zinc-950 text-white">{surah}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-3">Nilai Kelancaran</label>
-                <div className="flex gap-2">
-                  <label className="flex-1 cursor-pointer">
-                    <input type="radio" name="status" value="BELUM LANCAR" className="peer sr-only" required />
-                    <div className="text-center py-3 rounded-2xl border border-zinc-800 bg-zinc-950 text-zinc-400 text-xs font-bold peer-checked:bg-red-950/80 peer-checked:text-red-400 peer-checked:border-red-500/50 transition-all">
-                      Belum Lancar
-                    </div>
-                  </label>
-                  <label className="flex-1 cursor-pointer">
-                    <input type="radio" name="status" value="LANCAR" className="peer sr-only" required />
-                    <div className="text-center py-3 rounded-2xl border border-zinc-800 bg-zinc-950 text-zinc-400 text-xs font-bold peer-checked:bg-teal-950/80 peer-checked:text-teal-400 peer-checked:border-teal-500/50 transition-all">
-                      Lancar
-                    </div>
-                  </label>
-                  <label className="flex-1 cursor-pointer">
-                    <input type="radio" name="status" value="SEMPURNA" className="peer sr-only" required />
-                    <div className="text-center py-3 rounded-2xl border border-zinc-800 bg-zinc-950 text-zinc-400 text-xs font-bold peer-checked:bg-emerald-500 peer-checked:text-white peer-checked:border-emerald-500 shadow-md transition-all">
-                      Sempurna
-                    </div>
-                  </label>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Catatan Tambahan (Opsional)</label>
-                <textarea name="notes" rows={3} placeholder="Makhraj, tajwid, atau saran perbaikan..." className="w-full px-4 py-3 border border-zinc-800 text-white rounded-2xl outline-none bg-zinc-950/90 text-sm placeholder-zinc-500"></textarea>
-              </div>
-
-              <button type="submit" disabled={loading} className="w-full bg-gradient-to-r from-emerald-500 to-teal-500 text-white py-3 rounded-2xl font-bold text-xs hover:from-emerald-400 hover:to-teal-400 transition-all mt-2 shadow-md shadow-emerald-500/20">
-                {loading ? 'Menyimpan...' : 'Simpan Progres'}
-              </button>
-            </form>
-          </div>
-
-          <div className="bg-zinc-900/90 rounded-3xl p-6 shadow-xl border border-zinc-800">
-            <h3 className="font-bold text-white mb-4 flex items-center gap-2 text-base">
-              <span className="material-symbols-outlined text-emerald-400">history</span>
-              Riwayat Hafalan Terakhir
-            </h3>
-            
-            <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
-              {hafalanProgress.length === 0 ? (
-                <p className="text-zinc-500 text-sm text-center py-4">Belum ada riwayat progres hafalan.</p>
-              ) : (
-                hafalanProgress.slice(0, 10).map((prog, i) => (
-                  <div key={i} className="p-4 border border-zinc-800/80 rounded-2xl bg-zinc-950/80">
-                    <div className="flex justify-between items-start mb-2">
-                      <div>
-                        <p className="font-bold text-white text-sm">{prog.student_name}</p>
-                        <p className="text-xs text-zinc-400">{formatDate(prog.created_at)}</p>
-                      </div>
-                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                        prog.status === 'SEMPURNA' ? 'bg-emerald-950/80 text-emerald-400 border border-emerald-500/30' :
-                        prog.status === 'LANCAR' ? 'bg-teal-950/80 text-teal-400 border border-teal-500/30' :
-                        'bg-red-950/80 text-red-400 border border-red-500/30'
-                      }`}>
-                        {prog.status}
-                      </span>
-                    </div>
-                    <p className="font-semibold text-zinc-200 text-sm mb-1">{prog.surah_name}</p>
-                    {prog.notes && <p className="text-xs text-zinc-400 italic">"{prog.notes}"</p>}
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Sholat Tab */}
-      {activeTab === 'sholat' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-zinc-900/90 rounded-3xl p-6 shadow-xl border border-zinc-800">
-            <h3 className="font-bold text-white mb-6 flex items-center gap-2 text-base">
-              <span className="material-symbols-outlined text-emerald-400">task_alt</span>
-              Form Penilaian Sholat & Doa
-            </h3>
-
-            <form action={handleSholatSubmit} className="space-y-6">
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Pilih Santri</label>
-                <SearchableSelect 
-                  options={students} 
-                  name="student_id" 
-                  required 
-                  placeholder="-- Pilih/Cari Santri --"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Materi Uji</label>
-                <select name="item_name" required className="w-full px-4 py-3 border border-zinc-800 text-white rounded-2xl outline-none bg-zinc-950/90 text-sm cursor-pointer">
-                  <option value="" className="bg-zinc-950 text-white">-- Pilih Materi --</option>
-                  {sholatMaterials.map(m => (
-                    <option key={m} value={m} className="bg-zinc-950 text-white">{m}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-3">Nilai Kelancaran</label>
-                <div className="flex gap-2">
-                  <label className="flex-1 cursor-pointer">
-                    <input type="radio" name="status" value="BELUM LANCAR" className="peer sr-only" required />
-                    <div className="text-center py-3 rounded-2xl border border-zinc-800 bg-zinc-950 text-zinc-400 text-xs font-bold peer-checked:bg-red-950/80 peer-checked:text-red-400 peer-checked:border-red-500/50 transition-all">
-                      Belum Lancar
-                    </div>
-                  </label>
-                  <label className="flex-1 cursor-pointer">
-                    <input type="radio" name="status" value="LANCAR" className="peer sr-only" required />
-                    <div className="text-center py-3 rounded-2xl border border-zinc-800 bg-zinc-950 text-zinc-400 text-xs font-bold peer-checked:bg-teal-950/80 peer-checked:text-teal-400 peer-checked:border-teal-500/50 transition-all">
-                      Lancar
-                    </div>
-                  </label>
-                  <label className="flex-1 cursor-pointer">
-                    <input type="radio" name="status" value="SEMPURNA" className="peer sr-only" required />
-                    <div className="text-center py-3 rounded-2xl border border-zinc-800 bg-zinc-950 text-zinc-400 text-xs font-bold peer-checked:bg-emerald-500 peer-checked:text-white peer-checked:border-emerald-500 shadow-md transition-all">
-                      Sempurna
-                    </div>
-                  </label>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Catatan</label>
-                <textarea name="notes" rows={2} placeholder="Saran perbaikan untuk santri..." className="w-full px-4 py-3 border border-zinc-800 text-white rounded-2xl outline-none bg-zinc-950/90 text-sm placeholder-zinc-500"></textarea>
-              </div>
-
-              <div className="pt-2">
-                <button type="submit" disabled={loading} className="w-full bg-gradient-to-r from-emerald-500 to-teal-500 text-white py-3 rounded-2xl font-bold text-xs hover:from-emerald-400 hover:to-teal-400 transition-all shadow-md shadow-emerald-500/20">
-                  {loading ? 'Menyimpan...' : 'Simpan Nilai'}
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <div className="bg-zinc-900/90 rounded-3xl p-6 shadow-xl border border-zinc-800">
-            <h3 className="font-bold text-white mb-4 flex items-center gap-2 text-base">
-              <span className="material-symbols-outlined text-emerald-400">history</span>
-              Riwayat Penilaian Terakhir
-            </h3>
-            
-            <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2">
-              {sholatProgress.length === 0 ? (
-                <p className="text-zinc-500 text-sm text-center py-4 font-medium">Belum ada riwayat penilaian sholat.</p>
-              ) : (
-                sholatProgress.slice(0, 10).map((prog, i) => (
-                  <div key={i} className="p-4 border border-zinc-800/80 rounded-2xl bg-zinc-950/80">
-                    <div className="flex justify-between items-start mb-2">
-                      <div>
-                        <p className="font-bold text-white text-sm">{prog.student_name}</p>
-                        <p className="text-xs text-zinc-400">{formatDate(prog.created_at)}</p>
-                      </div>
-                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${
-                        prog.status === 'SEMPURNA' ? 'bg-emerald-950/80 text-emerald-400 border-emerald-500/30' :
-                        prog.status === 'LANCAR' ? 'bg-teal-950/80 text-teal-400 border-teal-500/30' :
-                        'bg-amber-950/80 text-amber-400 border-amber-500/30'
-                      }`}>
-                        {prog.status}
-                      </span>
-                    </div>
-                    <p className="font-semibold text-zinc-200 text-sm mb-1">{prog.item_name} ({prog.category})</p>
-                    {prog.notes && <p className="text-xs text-zinc-400 italic">"{prog.notes}"</p>}
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-
-      {/* Laporan & Riwayat Tab */}
-      {activeTab === 'laporan' && (
-        <div className="bg-zinc-900/90 rounded-3xl p-6 shadow-xl border border-zinc-800 space-y-6">
-          <div>
-            <h3 className="font-bold text-white mb-2 flex items-center gap-2 text-base">
-              <span className="material-symbols-outlined text-emerald-400">search</span>
+      {/* Main Content: Left Santri List + Right Simple Checklist */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left Sidebar: Daftar Santri (Always visible on desktop; visible on mobile when no student selected) */}
+        <div
+          className={`lg:col-span-4 bg-zinc-900/90 rounded-3xl p-5 shadow-xl border border-zinc-800 space-y-4 ${
+            selectedStudent ? 'hidden lg:block' : 'block'
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <h3 className="font-bold text-white flex items-center gap-2 text-sm">
+              <span className="material-symbols-outlined text-emerald-400 text-[20px]">groups</span>
               Pilih Santri
             </h3>
-            <p className="text-zinc-400 text-xs mb-4 font-medium">Cari nama santri untuk melihat laporan perkembangan lengkap dan detail riwayat belajarnya.</p>
-            <SearchableSelect 
-              options={students} 
-              name="report_student_id" 
-              placeholder="-- Cari Nama Santri --"
-              defaultValue={reportStudentId}
-              onSelect={(val) => setReportStudentId(val)}
-            />
+            <span className="text-[11px] font-bold text-zinc-400 bg-zinc-950 px-2.5 py-1 rounded-full border border-zinc-800">
+              {filteredStudents.length} Santri
+            </span>
           </div>
 
-          {!selectedStudent ? (
-            <div className="space-y-6">
-              {/* Directory Title */}
-              <div className="pt-2 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-zinc-800 pb-4">
-                <div>
-                  <h4 className="text-base font-bold text-white flex items-center gap-2">
-                    <span className="material-symbols-outlined text-emerald-400 text-[22px]">groups</span>
-                    Daftar Santri per Kelas
-                  </h4>
-                  <p className="text-xs text-zinc-400 mt-1">Klik tombol <strong className="text-emerald-400">Detail</strong> pada nama santri untuk melihat rapor perkembangan belajarnya secara langsung.</p>
-                </div>
-                <button
-                  onClick={handleExportExcelAll}
-                  className="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-emerald-400 text-xs px-4 py-2.5 rounded-2xl flex items-center gap-2 font-bold transition-all shadow-sm cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-sm">download</span>
-                  Export Excel Semua Progres
-                </button>
-              </div>
+          <div className="space-y-2.5">
+            <div className="relative">
+              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-[18px]">
+                search
+              </span>
+              <input
+                type="text"
+                placeholder="Cari nama santri..."
+                value={studentSearch}
+                onChange={(e) => setStudentSearch(e.target.value)}
+                className="w-full pl-9 pr-4 py-2.5 rounded-2xl border border-zinc-800 bg-zinc-950/90 text-white text-xs placeholder-zinc-500 outline-none focus:border-emerald-500/60"
+              />
+            </div>
 
-              {/* Grid of Classes */}
-              <div className="space-y-6">
-                {Object.keys(studentsByClass).sort().map((className) => {
-                  const classStudents = studentsByClass[className];
-                  return (
-                    <div key={className} className="border border-zinc-800 rounded-3xl bg-zinc-950/80 overflow-hidden">
-                      <div className="bg-zinc-900/80 px-5 py-3.5 border-b border-zinc-800 flex justify-between items-center">
-                        <span className="font-bold text-white text-sm flex items-center gap-2">
-                          <span className="material-symbols-outlined text-emerald-400 text-[20px]">school</span>
-                          Kelas {className}
-                        </span>
-                        <span className="text-[11px] font-bold text-emerald-400 bg-emerald-950/80 px-3 py-1 rounded-full border border-emerald-500/30">
-                          {classStudents.length} Santri
-                        </span>
-                      </div>
-                      
-                      <div className="p-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                        {classStudents.sort((a, b) => a.name.localeCompare(b.name)).map((student) => (
-                          <div key={student.id} className="p-4 border border-zinc-800/80 rounded-2xl bg-zinc-900/60 flex justify-between items-center hover:bg-zinc-800/40 transition-all duration-200">
-                            <div className="pr-2">
-                              <p className="font-bold text-white text-sm leading-snug">{student.name}</p>
-                              {student.parent_name && (
-                                <p className="text-[10px] text-zinc-400 mt-1 flex items-center gap-1">
-                                  <span className="material-symbols-outlined text-[12px]">person</span>
-                                  {student.parent_name}
-                                </p>
-                              )}
-                            </div>
-                            <button
-                              onClick={() => setReportStudentId(student.id)}
-                              className="flex items-center gap-1 text-[11px] text-emerald-400 hover:text-white border border-emerald-500/30 hover:bg-emerald-600 font-bold px-3 py-1.5 rounded-xl transition-all duration-200 cursor-pointer shrink-0"
-                            >
-                              <span className="material-symbols-outlined text-[13px]">visibility</span>
-                              Detail
-                            </button>
-                          </div>
-                        ))}
+            {classes.length > 1 && (
+              <select
+                value={classFilter}
+                onChange={(e) => setClassFilter(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-2xl border border-zinc-800 text-white bg-zinc-950/90 outline-none text-xs font-semibold cursor-pointer"
+              >
+                <option value="Semua" className="bg-zinc-950 text-white">
+                  Semua Kelas
+                </option>
+                {classes.map((c) => (
+                  <option key={c} value={c} className="bg-zinc-950 text-white">
+                    Kelas {c}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+
+          <div className="space-y-2 max-h-[560px] overflow-y-auto pr-1">
+            {filteredStudents.length === 0 ? (
+              <p className="text-zinc-500 text-xs text-center py-8">Santri tidak ditemukan.</p>
+            ) : (
+              filteredStudents.map((student) => {
+                const isSelected = String(student.id) === String(selectedStudentId);
+                const count =
+                  activeTab === 'hafalan'
+                    ? studentCounts.hafalanMap[String(student.id)] || 0
+                    : studentCounts.sholatMap[String(student.id)] || 0;
+                const total = activeTab === 'hafalan' ? surahsJuz30.length : standardSholatItems.length;
+                const pct = Math.min(100, Math.round((count / total) * 100));
+
+                return (
+                  <button
+                    key={student.id}
+                    type="button"
+                    onClick={() => setSelectedStudentId(student.id)}
+                    className={`w-full text-left p-3.5 rounded-2xl border transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-emerald-950/60 border-emerald-500/60 shadow-md shadow-emerald-500/10'
+                        : 'bg-zinc-950/80 border-zinc-800/80 hover:bg-zinc-800/50 hover:border-zinc-700'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <p className="font-bold text-sm text-white truncate">{student.name}</p>
+                      <span
+                        className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border shrink-0 ${
+                          count > 0
+                            ? 'bg-emerald-950/80 text-emerald-400 border-emerald-500/30'
+                            : 'bg-zinc-900 text-zinc-400 border-zinc-800'
+                        }`}
+                      >
+                        {count}/{total}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-[10px] font-semibold text-zinc-400 truncate">
+                        {student.class || 'Tanpa Kelas'}
+                      </span>
+                      <div className="w-20 bg-zinc-900 rounded-full h-1.5 border border-zinc-800 overflow-hidden shrink-0">
+                        <div
+                          className="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-300"
+                          style={{ width: `${pct}%` }}
+                        />
                       </div>
                     </div>
-                  );
-                })}
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+
+        {/* Right Panel: Checklist Table */}
+        <div
+          className={`lg:col-span-8 bg-zinc-900/90 rounded-3xl p-5 sm:p-6 shadow-xl border border-zinc-800 space-y-5 ${
+            !selectedStudent ? 'hidden lg:block' : 'block'
+          }`}
+        >
+          {!selectedStudent ? (
+            <div className="py-20 text-center space-y-3">
+              <div className="w-16 h-16 mx-auto rounded-3xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                <span className="material-symbols-outlined text-3xl">checklist</span>
               </div>
+              <h3 className="text-base font-bold text-white">Pilih Santri Terlebih Dahulu</h3>
+              <p className="text-xs text-zinc-400 max-w-sm mx-auto">
+                Klik nama santri di daftar sebelah kiri untuk melihat dan mencentang{' '}
+                {activeTab === 'hafalan' ? 'daftar 37 surah Juz 30' : 'daftar materi penilaian sholat'}.
+              </p>
             </div>
           ) : (
-            <div className="space-y-6">
-              {/* Back button and Export button */}
-              <div className="flex justify-between items-center gap-4">
-                <button
-                  onClick={() => setReportStudentId('')}
-                  className="flex items-center gap-1.5 text-[11px] font-bold text-zinc-300 hover:text-white transition-colors border border-zinc-800 hover:border-zinc-700 px-4 py-2 rounded-2xl bg-zinc-950 cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-[14px]">arrow_back</span>
-                  Kembali ke Daftar Santri
-                </button>
-                <button
-                  onClick={handleExportExcelStudent}
-                  className="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-emerald-400 text-xs px-4 py-2.5 rounded-2xl flex items-center gap-2 font-bold transition-all shadow-sm cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-sm">download</span>
-                  Export Excel Rapor
-                </button>
-              </div>
-
-              {/* Student Profile Card */}
-              <div className="bg-zinc-950/90 rounded-3xl p-5 border border-zinc-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <>
+              {/* Selected Student Header + Stats Summary */}
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-zinc-800 pb-4">
                 <div>
-                  <h4 className="text-lg font-bold text-white">{selectedStudent.name}</h4>
-                  <p className="text-sm text-zinc-400 font-medium">Kelas: {selectedStudent.class || '-'}</p>
-                  {selectedStudent.parent_name && (
-                    <p className="text-xs text-zinc-400 mt-1">Orang Tua/Wali: {selectedStudent.parent_name} ({selectedStudent.phone || '-'})</p>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="text-lg font-extrabold text-white tracking-tight">
+                      {selectedStudent.name}
+                    </h3>
+                    {selectedStudent.class && (
+                      <span className="bg-emerald-950/80 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
+                        {selectedStudent.class}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-zinc-400 text-xs font-medium mt-0.5">
+                    {activeTab === 'hafalan'
+                      ? 'Tinggal centang surah Juz 30 yang sudah dihafal.'
+                      : 'Tinggal centang materi sholat & doa yang sudah dikuasai.'}
+                  </p>
+                </div>
+
+                {/* Stats Pills (Matching BayarClient) */}
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="bg-emerald-950/80 text-emerald-400 border border-emerald-500/30 px-3 py-1.5 rounded-2xl text-xs font-bold flex items-center gap-1.5">
+                    <span className="material-symbols-outlined text-[16px]">check_circle</span>
+                    {activeTab === 'hafalan' ? 'Hafal' : 'Lulus'}: {activePassedCount}
+                  </span>
+                  <span className="bg-zinc-950 text-zinc-400 border border-zinc-800 px-3 py-1.5 rounded-2xl text-xs font-bold flex items-center gap-1.5">
+                    <span className="material-symbols-outlined text-[16px]">radio_button_unchecked</span>
+                    Belum: {activeRemainingCount}
+                  </span>
+                </div>
+              </div>
+
+              {/* Compact Progress Bar */}
+              <div className="bg-zinc-950/80 border border-zinc-800 rounded-2xl p-3.5 space-y-2">
+                <div className="flex justify-between items-center text-xs">
+                  <span className="font-semibold text-zinc-300">
+                    {activePassedCount} dari {activeTotalCount}{' '}
+                    {activeTab === 'hafalan' ? 'surah' : 'materi'}
+                  </span>
+                  <span className="font-extrabold text-emerald-400">{activePercent}%</span>
+                </div>
+                <div className="w-full bg-zinc-900 rounded-full h-2 border border-zinc-800 overflow-hidden">
+                  <div
+                    className="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-300"
+                    style={{ width: `${activePercent}%` }}
+                  />
+                </div>
+              </div>
+
+              {/* Filter & Search Bar */}
+              <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value as any)}
+                    className="px-3.5 py-2 rounded-2xl border border-zinc-800 text-white bg-zinc-950/90 outline-none text-xs font-semibold cursor-pointer"
+                  >
+                    <option value="semua" className="bg-zinc-950 text-white">
+                      Semua Status
+                    </option>
+                    <option value="sudah" className="bg-zinc-950 text-white">
+                      {activeTab === 'hafalan' ? 'Sudah Hafal' : 'Sudah Lulus'}
+                    </option>
+                    <option value="belum" className="bg-zinc-950 text-white">
+                      {activeTab === 'hafalan' ? 'Belum Hafal' : 'Belum Lulus'}
+                    </option>
+                  </select>
+
+                  {activeTab === 'hafalan' && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSurahOrder((prev) => (prev === 'pendek' ? 'mushaf' : 'pendek'))
+                      }
+                      className="px-3.5 py-2 rounded-2xl border border-zinc-800 bg-zinc-950/90 hover:bg-zinc-800 text-zinc-300 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                      title="Ubah urutan surah"
+                    >
+                      <span className="material-symbols-outlined text-[15px] text-emerald-400">
+                        swap_vert
+                      </span>
+                      {surahOrder === 'pendek' ? "An-Nas → An-Naba'" : "An-Naba' → An-Nas"}
+                    </button>
                   )}
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  <span className="bg-emerald-950/80 text-emerald-400 text-xs font-bold px-3 py-1.5 rounded-full border border-emerald-500/30">
-                    Iqro: {studentIqro[0]?.level || 'Belum ada data'}
+
+                <div className="relative w-full sm:w-56">
+                  <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-[18px]">
+                    search
                   </span>
-                  <span className="bg-teal-950/80 text-teal-400 text-xs font-bold px-3 py-1.5 rounded-full border border-teal-500/30">
-                    Hafalan: {totalMemorized} Surah
-                  </span>
+                  <input
+                    type="text"
+                    placeholder={activeTab === 'hafalan' ? 'Cari nama surah...' : 'Cari materi...'}
+                    value={itemSearch}
+                    onChange={(e) => setItemSearch(e.target.value)}
+                    className="w-full pl-9 pr-4 py-2 rounded-2xl border border-zinc-800 bg-zinc-950/90 text-white text-xs placeholder-zinc-500 outline-none focus:border-emerald-500/60"
+                  />
                 </div>
               </div>
 
-              {/* Sub-Tabs */}
-              <div className="flex border-b border-zinc-800">
-                <button
-                  onClick={() => setReportSubTab('iqro')}
-                  className={`py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-2 ${
-                    reportSubTab === 'iqro' ? 'border-emerald-500 text-emerald-400' : 'border-transparent text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-[18px]">auto_stories</span>
-                  Iqro & Quran
-                </button>
-                <button
-                  onClick={() => setReportSubTab('hafalan')}
-                  className={`py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-2 ${
-                    reportSubTab === 'hafalan' ? 'border-emerald-500 text-emerald-400' : 'border-transparent text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-[18px]">menu_book</span>
-                  Hafalan Juz 30
-                </button>
-                <button
-                  onClick={() => setReportSubTab('sholat')}
-                  className={`py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-2 ${
-                    reportSubTab === 'sholat' ? 'border-emerald-500 text-emerald-400' : 'border-transparent text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-[18px]">man_4</span>
-                  Penilaian Sholat
-                </button>
-              </div>
+              {/* TAB 1: HAFALAN JUZ 30 CHECKLIST */}
+              {activeTab === 'hafalan' && (
+                <div className="border border-zinc-800 rounded-2xl overflow-hidden bg-zinc-950/80">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr className="bg-zinc-950 text-zinc-400 text-[11px] uppercase tracking-wider border-b border-zinc-800">
+                          <th className="px-4 py-3 w-12 text-center">✓</th>
+                          <th className="px-3 py-3 w-12 font-bold">No</th>
+                          <th className="px-4 py-3 font-bold">Nama Surah</th>
+                          <th className="px-4 py-3 font-bold">Status</th>
+                          <th className="px-4 py-3 font-bold hidden sm:table-cell">Tanggal</th>
+                          <th className="px-4 py-3 font-bold text-right">Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-zinc-800/60">
+                        {displayedSurahs.length === 0 ? (
+                          <tr>
+                            <td colSpan={6} className="px-6 py-8 text-center text-zinc-500 text-xs">
+                              Tidak ada surah ditemukan.
+                            </td>
+                          </tr>
+                        ) : (
+                          displayedSurahs.map((surah) => {
+                            const normKey = normalizeSurah(surah.name);
+                            const record = studentHafalanMap.get(normKey);
+                            const passed = isPassedStatus(record?.status);
+                            const isBelumLancar =
+                              record?.status && record.status.toUpperCase() === 'BELUM LANCAR';
+                            const loadingKey = `hafalan:${selectedStudent.id}:${normKey}`;
+                            const isSaving = !!savingKeys[loadingKey];
 
-              {/* Sub-Tab Content: Iqro */}
-              {reportSubTab === 'iqro' && (
+                            return (
+                              <tr
+                                key={surah.name}
+                                className={`transition-colors ${
+                                  passed
+                                    ? 'bg-emerald-950/20 hover:bg-emerald-950/30'
+                                    : 'hover:bg-zinc-800/40'
+                                }`}
+                              >
+                                <td className="px-4 py-3 text-center">
+                                  <button
+                                    type="button"
+                                    disabled={isSaving}
+                                    onClick={() => handleToggleHafalan(surah.name)}
+                                    aria-label={`Centang hafalan ${surah.name}`}
+                                    className={`w-6 h-6 rounded-lg border flex items-center justify-center mx-auto transition-all cursor-pointer disabled:opacity-50 ${
+                                      passed
+                                        ? 'bg-emerald-500 border-emerald-400 text-black shadow-sm shadow-emerald-500/30'
+                                        : 'bg-zinc-900 border-zinc-700 hover:border-emerald-500/60 text-transparent'
+                                    }`}
+                                  >
+                                    {isSaving ? (
+                                      <span className="material-symbols-outlined text-[14px] text-white animate-spin">
+                                        sync
+                                      </span>
+                                    ) : (
+                                      <span className="material-symbols-outlined text-[16px] font-bold">
+                                        check
+                                      </span>
+                                    )}
+                                  </button>
+                                </td>
+                                <td className="px-3 py-3 text-zinc-500 font-semibold">
+                                  {surah.number}
+                                </td>
+                                <td className="px-4 py-3">
+                                  <button
+                                    type="button"
+                                    disabled={isSaving}
+                                    onClick={() => handleToggleHafalan(surah.name)}
+                                    className="text-left cursor-pointer disabled:opacity-50"
+                                  >
+                                    <p
+                                      className={`font-bold text-sm ${
+                                        passed ? 'text-emerald-300' : 'text-white'
+                                      }`}
+                                    >
+                                      {surah.name}
+                                    </p>
+                                    {record?.notes && (
+                                      <p className="text-[11px] text-zinc-400 italic mt-0.5">
+                                        &ldquo;{record.notes}&rdquo;
+                                      </p>
+                                    )}
+                                  </button>
+                                </td>
+                                <td className="px-4 py-3">
+                                  {passed ? (
+                                    <span className="bg-emerald-950/80 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
+                                      {record.status === 'SEMPURNA' ? 'SEMPURNA' : 'HAFAL'}
+                                    </span>
+                                  ) : isBelumLancar ? (
+                                    <span className="bg-amber-950/80 text-amber-400 border border-amber-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
+                                      BELUM LANCAR
+                                    </span>
+                                  ) : (
+                                    <span className="bg-zinc-900 text-zinc-500 border border-zinc-800 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
+                                      BELUM
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="px-4 py-3 text-zinc-400 hidden sm:table-cell">
+                                  {record?.created_at ? formatDate(record.created_at) : '-'}
+                                </td>
+                                <td className="px-4 py-3 text-right">
+                                  {passed ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleToggleHafalan(surah.name)}
+                                      disabled={isSaving}
+                                      className="bg-red-950/60 hover:bg-red-900/60 text-red-400 px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1 transition-colors border border-red-800/60 disabled:opacity-50 cursor-pointer"
+                                    >
+                                      <span
+                                        className={`material-symbols-outlined text-sm ${
+                                          isSaving ? 'animate-spin' : ''
+                                        }`}
+                                      >
+                                        {isSaving ? 'sync' : 'cancel'}
+                                      </span>
+                                      Batal
+                                    </button>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleToggleHafalan(surah.name)}
+                                      disabled={isSaving}
+                                      className="bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-400 px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1 transition-colors border border-emerald-800/60 disabled:opacity-50 cursor-pointer"
+                                    >
+                                      <span
+                                        className={`material-symbols-outlined text-sm ${
+                                          isSaving ? 'animate-spin' : ''
+                                        }`}
+                                      >
+                                        {isSaving ? 'sync' : 'check_circle'}
+                                      </span>
+                                      Hafal
+                                    </button>
+                                  )}
+                                </td>
+                              </tr>
+                            );
+                          })
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 2: PENILAIAN SHOLAT CHECKLIST */}
+              {activeTab === 'sholat' && (
                 <div className="space-y-4">
-                  <h4 className="font-bold text-white text-sm flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-emerald-400 text-[18px]">history</span>
-                    Riwayat Pembelajaran Mengaji
-                  </h4>
-                  {studentIqro.length === 0 ? (
-                    <p className="text-zinc-500 text-sm text-center py-6">Belum ada riwayat perkembangan mengaji.</p>
+                  {displayedSholatGroups.length === 0 ? (
+                    <div className="border border-zinc-800 rounded-2xl p-8 text-center text-zinc-500 text-xs bg-zinc-950/80">
+                      Tidak ada materi ditemukan.
+                    </div>
                   ) : (
-                    <div className="relative border-l-2 border-emerald-500/30 pl-4 ml-2 space-y-6">
-                      {studentIqro.map((prog, idx) => (
-                        <div key={idx} className="relative">
-                          <div className="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-zinc-900"></div>
-                          <div className="bg-zinc-950/80 p-4 border border-zinc-800 rounded-2xl">
-                            <div className="flex justify-between items-start mb-1">
-                              <span className="font-bold text-white text-sm">{prog.level}</span>
-                              <span className="text-[10px] text-zinc-400 font-medium bg-zinc-900 px-2.5 py-0.5 rounded-full border border-zinc-800">
-                                {formatDate(prog.created_at)}
-                              </span>
-                            </div>
-                            <p className="text-sm font-semibold text-zinc-200 mb-1">{prog.page_surah}</p>
-                            {prog.notes && (
-                              <p className="text-xs text-zinc-400 italic border-l-2 border-zinc-800 pl-2 mt-2">
-                                "{prog.notes}"
-                              </p>
-                            )}
-                          </div>
+                    displayedSholatGroups.map((group) => (
+                      <div
+                        key={group.name}
+                        className="border border-zinc-800 rounded-2xl overflow-hidden bg-zinc-950/80"
+                      >
+                        <div className="bg-zinc-950 px-4 py-2.5 border-b border-zinc-800 flex items-center justify-between">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+                            {group.name}
+                          </span>
+                          <span className="text-[10px] font-semibold text-zinc-500">
+                            {
+                              group.items.filter((item) =>
+                                isPassedStatus(studentSholatMap.get(item.toLowerCase())?.status)
+                              ).length
+                            }
+                            /{group.items.length}
+                          </span>
                         </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
 
-              {/* Sub-Tab Content: Hafalan */}
-              {reportSubTab === 'hafalan' && (
-                <div className="space-y-6">
-                  {/* Completion stats banner */}
-                  <div className="bg-gradient-to-br from-emerald-950/80 via-zinc-900 to-black border border-emerald-500/30 rounded-3xl p-5">
-                    <h4 className="font-bold text-emerald-400 text-xs flex items-center gap-1.5 mb-2 uppercase tracking-wider">
-                      <span className="material-symbols-outlined text-[16px]">verified</span>
-                      Pencapaian Hafalan Juz 30
-                    </h4>
-                    <div className="flex justify-between items-baseline mb-2">
-                      <span className="text-2xl font-black text-white">{totalMemorized} <span className="text-xs font-semibold text-zinc-400">dari 37 surah</span></span>
-                      <span className="text-xs font-bold text-emerald-400">{percentage}% Selesai</span>
-                    </div>
-                    <div className="w-full bg-zinc-950 rounded-full h-2 border border-zinc-800">
-                      <div className="bg-gradient-to-r from-emerald-500 to-teal-500 h-2 rounded-full" style={{ width: `${percentage}%` }}></div>
-                    </div>
-                  </div>
-
-                  {/* Checklist */}
-                  <div className="space-y-2">
-                    <h4 className="text-sm font-bold text-white">Checklist Hafalan Surah</h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                      {surahsJuz30.map((surah) => {
-                        const record = studentHafalan.find(
-                          (h: any) => h.surah_name.toLowerCase() === surah.toLowerCase()
-                        );
-                        const status = record?.status || 'BELUM';
-                        const isExpanded = expandedSurah === surah;
-
-                        const getStatusStyles = () => {
-                          switch (status) {
-                            case 'SEMPURNA':
-                              return 'bg-emerald-950/80 border-emerald-500/30 text-emerald-400 hover:bg-emerald-900/60';
-                            case 'LANCAR':
-                              return 'bg-teal-950/80 border-teal-500/30 text-teal-400 hover:bg-teal-900/60';
-                            case 'BELUM LANCAR':
-                              return 'bg-amber-950/80 border-amber-500/30 text-amber-400 hover:bg-amber-900/60';
-                            default:
-                              return 'bg-zinc-950 border-zinc-800 text-zinc-500 hover:bg-zinc-900';
-                          }
-                        };
-
-                        return (
-                          <div key={surah} className="w-full">
-                            <button
-                              onClick={() => setExpandedSurah(isExpanded ? null : surah)}
-                              type="button"
-                              className={`w-full flex justify-between items-center px-4 py-2.5 rounded-2xl border text-xs text-left transition-colors cursor-pointer ${getStatusStyles()}`}
-                            >
-                              <span className="font-bold flex items-center gap-1.5">
-                                <span className="material-symbols-outlined text-[14px]">
-                                  {status === 'SEMPURNA' ? 'check_circle' : 
-                                   status === 'LANCAR' ? 'stars' : 
-                                   status === 'BELUM LANCAR' ? 'pending' : 'circle'}
-                                </span>
-                                {surah}
-                              </span>
-                              <span className="text-[9px] font-black uppercase tracking-wider">
-                                {status === 'BELUM' ? 'Belum Hafal' : status}
-                              </span>
-                            </button>
-                            
-                            {isExpanded && (
-                              <div className="mt-1 p-3 rounded-2xl bg-zinc-950 border border-zinc-800 text-xs text-zinc-300 space-y-1.5">
-                                <div className="flex justify-between">
-                                  <span className="text-zinc-400">Status Belajar:</span>
-                                  <strong className="font-semibold text-white">{status === 'BELUM' ? 'Belum Hafal' : status}</strong>
-                                </div>
-                                {record?.created_at && (
-                                  <div className="flex justify-between">
-                                    <span className="text-zinc-400">Tanggal Penilaian:</span>
-                                    <strong className="font-semibold text-white">{formatDate(record.created_at)}</strong>
-                                  </div>
-                                )}
-                                <div>
-                                  <span className="text-zinc-400">Catatan Pengajar:</span>
-                                  <p className="mt-1 italic text-zinc-300 bg-zinc-900 p-2 rounded-xl border border-zinc-800">
-                                    {record?.notes ? `"${record.notes}"` : 'Tidak ada catatan.'}
-                                  </p>
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Sub-Tab Content: Sholat */}
-              {reportSubTab === 'sholat' && (
-                <div className="space-y-4">
-                  <h4 className="font-bold text-white text-sm flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-emerald-400 text-[18px]">verified_user</span>
-                    Checklist Penilaian Ibadah & Sholat
-                  </h4>
-                  
-                  {studentSholat.length === 0 ? (
-                    <p className="text-zinc-500 text-sm text-center py-6">Belum ada riwayat penilaian sholat.</p>
-                  ) : (
-                    <div className="space-y-6">
-                      {sholatCategories.map((cat) => {
-                        return (
-                          <div key={cat.name} className="space-y-2">
-                            <h5 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">{cat.name}</h5>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                              {sholatMaterials.filter(item => {
-                                const prepItems = ['Wudhu', 'Lafaz Sebelum Azan', 'Azan', 'Doa Setelah Azan', 'Doa Sebelum Azan', 'Iqomah'];
-                                const movementItems = ['Niat', 'Iftitah', 'Fatihah', 'Ayat', 'Ruku', 'I\'tidal', 'Sujud', 'Duduk diantara dua sujud', 'Tahiyat', 'Salam', 'Takbiratul Ihram', 'Al-Fatihah & Ayat', 'Rukuk & I\'tidal', 'Sujud & Duduk', 'Tasyahud & Salam'];
-                                const zikirItems = ['Zikir', 'Doa', 'Doa Setelah Sholat'];
-                                
-                                if (cat.name === 'Azan & Persiapan') return prepItems.includes(item);
-                                if (cat.name === 'Gerakan & Bacaan') return movementItems.includes(item);
-                                if (cat.name === 'Zikir & Doa') return zikirItems.includes(item);
-                                return false;
-                              }).map((material) => {
-                                const record = studentSholat.find(
-                                  (s: any) => s.item_name.toLowerCase() === material.toLowerCase()
-                                );
-                                const status = record?.status || 'BELUM';
-                                
-                                const getBadgeStyles = () => {
-                                  switch (status) {
-                                    case 'SEMPURNA':
-                                      return 'bg-emerald-950/80 text-emerald-400 border border-emerald-500/30';
-                                    case 'LANCAR':
-                                      return 'bg-teal-950/80 text-teal-400 border border-teal-500/30';
-                                    case 'BELUM LANCAR':
-                                      return 'bg-amber-950/80 text-amber-400 border border-amber-500/30';
-                                    default:
-                                      return 'bg-zinc-950 text-zinc-500 border border-zinc-800';
-                                  }
-                                };
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-left border-collapse text-xs">
+                            <tbody className="divide-y divide-zinc-800/60">
+                              {group.items.map((item) => {
+                                const normKey = item.toLowerCase();
+                                const record = studentSholatMap.get(normKey);
+                                const passed = isPassedStatus(record?.status);
+                                const isBelumLancar =
+                                  record?.status &&
+                                  record.status.toUpperCase() === 'BELUM LANCAR';
+                                const loadingKey = `sholat:${selectedStudent.id}:${normKey}`;
+                                const isSaving = !!savingKeys[loadingKey];
 
                                 return (
-                                  <div key={material} className="p-4 border border-zinc-800/80 rounded-2xl bg-zinc-950/80 flex flex-col justify-between gap-2">
-                                    <div className="flex justify-between items-start">
-                                      <span className="font-semibold text-white text-sm">{material}</span>
-                                      <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${getBadgeStyles()}`}>
-                                        {status === 'BELUM' ? 'Belum Diuji' : status}
-                                      </span>
-                                    </div>
-                                    {record ? (
-                                      <div className="text-xs space-y-1">
-                                        {record.notes && (
-                                          <p className="text-zinc-400 italic">"{record.notes}"</p>
+                                  <tr
+                                    key={item}
+                                    className={`transition-colors ${
+                                      passed
+                                        ? 'bg-emerald-950/20 hover:bg-emerald-950/30'
+                                        : 'hover:bg-zinc-800/40'
+                                    }`}
+                                  >
+                                    <td className="px-4 py-3 w-12 text-center">
+                                      <button
+                                        type="button"
+                                        disabled={isSaving}
+                                        onClick={() => handleToggleSholat(item)}
+                                        aria-label={`Centang penilaian sholat ${item}`}
+                                        className={`w-6 h-6 rounded-lg border flex items-center justify-center mx-auto transition-all cursor-pointer disabled:opacity-50 ${
+                                          passed
+                                            ? 'bg-emerald-500 border-emerald-400 text-black shadow-sm shadow-emerald-500/30'
+                                            : 'bg-zinc-900 border-zinc-700 hover:border-emerald-500/60 text-transparent'
+                                        }`}
+                                      >
+                                        {isSaving ? (
+                                          <span className="material-symbols-outlined text-[14px] text-white animate-spin">
+                                            sync
+                                          </span>
+                                        ) : (
+                                          <span className="material-symbols-outlined text-[16px] font-bold">
+                                            check
+                                          </span>
                                         )}
-                                        <p className="text-[10px] text-zinc-500">Diuji: {formatDate(record.created_at)}</p>
-                                      </div>
-                                    ) : (
-                                      <p className="text-xs text-zinc-500 italic">Belum ada evaluasi.</p>
-                                    )}
-                                  </div>
+                                      </button>
+                                    </td>
+                                    <td className="px-4 py-3">
+                                      <button
+                                        type="button"
+                                        disabled={isSaving}
+                                        onClick={() => handleToggleSholat(item)}
+                                        className="text-left cursor-pointer disabled:opacity-50"
+                                      >
+                                        <p
+                                          className={`font-bold text-sm ${
+                                            passed ? 'text-emerald-300' : 'text-white'
+                                          }`}
+                                        >
+                                          {item}
+                                        </p>
+                                        {record?.notes && (
+                                          <p className="text-[11px] text-zinc-400 italic mt-0.5">
+                                            &ldquo;{record.notes}&rdquo;
+                                          </p>
+                                        )}
+                                      </button>
+                                    </td>
+                                    <td className="px-4 py-3 w-28">
+                                      {passed ? (
+                                        <span className="bg-emerald-950/80 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
+                                          {record.status === 'SEMPURNA' ? 'SEMPURNA' : 'LULUS'}
+                                        </span>
+                                      ) : isBelumLancar ? (
+                                        <span className="bg-amber-950/80 text-amber-400 border border-amber-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
+                                          BELUM LANCAR
+                                        </span>
+                                      ) : (
+                                        <span className="bg-zinc-900 text-zinc-500 border border-zinc-800 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
+                                          BELUM
+                                        </span>
+                                      )}
+                                    </td>
+                                    <td className="px-4 py-3 text-zinc-400 hidden sm:table-cell w-28">
+                                      {record?.created_at ? formatDate(record.created_at) : '-'}
+                                    </td>
+                                    <td className="px-4 py-3 text-right w-28">
+                                      {passed ? (
+                                        <button
+                                          type="button"
+                                          onClick={() => handleToggleSholat(item)}
+                                          disabled={isSaving}
+                                          className="bg-red-950/60 hover:bg-red-900/60 text-red-400 px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1 transition-colors border border-red-800/60 disabled:opacity-50 cursor-pointer"
+                                        >
+                                          <span
+                                            className={`material-symbols-outlined text-sm ${
+                                              isSaving ? 'animate-spin' : ''
+                                            }`}
+                                          >
+                                            {isSaving ? 'sync' : 'cancel'}
+                                          </span>
+                                          Batal
+                                        </button>
+                                      ) : (
+                                        <button
+                                          type="button"
+                                          onClick={() => handleToggleSholat(item)}
+                                          disabled={isSaving}
+                                          className="bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-400 px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1 transition-colors border border-emerald-800/60 disabled:opacity-50 cursor-pointer"
+                                        >
+                                          <span
+                                            className={`material-symbols-outlined text-sm ${
+                                              isSaving ? 'animate-spin' : ''
+                                            }`}
+                                          >
+                                            {isSaving ? 'sync' : 'check_circle'}
+                                          </span>
+                                          Lulus
+                                        </button>
+                                      )}
+                                    </td>
+                                  </tr>
                                 );
                               })}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    ))
                   )}
                 </div>
               )}
-            </div>
+            </>
           )}
         </div>
-      )}
+      </div>
     </div>
   );
 }
-
