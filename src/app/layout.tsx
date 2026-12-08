@@ -23,7 +23,7 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${plusJakartaSans.variable} h-full antialiased dark`}
+      className={`${plusJakartaSans.variable} h-full antialiased`}
     >
       <head>
         <link
@@ -31,10 +31,9 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full flex flex-col font-sans bg-[#09090b] text-zinc-100 cyber-grid selection:bg-emerald-500/30 selection:text-emerald-200">
+      <body className="min-h-full flex flex-col font-sans bg-[#F3F3F1] text-[#1E2330] lt-bg selection:bg-[#D2E823] selection:text-[#1E2330]">
         {children}
       </body>
     </html>
   );
 }
-

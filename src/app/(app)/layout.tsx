@@ -12,13 +12,12 @@ export default async function AppLayout({
   if (!session) redirect('/login');
 
   return (
-    <div className="pt-16 pb-24 min-h-screen bg-[#09090b] text-zinc-100 cyber-grid">
+    <div className="pt-16 pb-24 min-h-screen bg-[#F3F3F1] text-[#1E2330] lt-bg">
       <TopAppBar userName={session.name} />
-      <main className="flex-grow container mx-auto px-4 py-6 max-w-7xl">
+      <main className="flex-grow container mx-auto px-4 py-6 max-w-7xl lt-enter">
         {children}
       </main>
       <BottomNavBar role={session.role} />
     </div>
   );
 }
-

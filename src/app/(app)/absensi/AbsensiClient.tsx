@@ -49,12 +49,12 @@ export default function AbsensiClient({
     }
   };
 
-  // Status mapping to colors
+  // Linktree high-contrast pill status colors
   const statusColors: Record<string, string> = {
-    'Hadir': 'bg-primary text-white border-primary',
-    'Izin': 'bg-secondary text-white border-secondary',
-    'Sakit': 'bg-amber-600 text-white border-amber-600',
-    'Alpa': 'bg-error text-white border-error',
+    'Hadir': 'bg-[#D2E823] text-[#1E2330] border-[#1E2330] shadow-[0_2px_0_#1E2330] lt-pop',
+    'Izin': 'bg-[#E0F2FE] text-[#0369A1] border-[#0369A1] shadow-[0_2px_0_#0369A1] lt-pop',
+    'Sakit': 'bg-[#FEF3C7] text-[#92400E] border-[#92400E] shadow-[0_2px_0_#92400E] lt-pop',
+    'Alpa': 'bg-[#FEE4E2] text-[#B42318] border-[#B42318] shadow-[0_2px_0_#B42318] lt-pop',
   };
 
   const handleDateChange = async (newDate: string) => {
@@ -98,9 +98,9 @@ export default function AbsensiClient({
   const handleSave = async () => {
     setLoading(true);
     setMessage(null);
-    
+
     const records = attendance
-      .filter(a => a.status) // Only save those with a status
+      .filter(a => a.status)
       .map(a => ({
         studentId: a.student_id,
         date: date,
@@ -126,9 +126,9 @@ export default function AbsensiClient({
   const handleSaveTeacher = async () => {
     setLoading(true);
     setMessage(null);
-    
+
     const records = teacherAttendance
-      .filter(a => a.status) // Only save those with a status
+      .filter(a => a.status)
       .map(a => ({
         teacherId: a.teacher_id,
         date: date,
@@ -156,44 +156,44 @@ export default function AbsensiClient({
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h2 className="text-2xl font-extrabold text-white tracking-tight">
+          <h2 className="text-2xl font-extrabold text-[#1E2330] tracking-tight">
             {activeTab === 'santri' ? 'Kehadiran Santri' : 'Kehadiran Ustaz'}
           </h2>
-          <p className="text-zinc-400 text-sm font-medium">
+          <p className="text-[#676B5F] text-sm font-semibold">
             {activeTab === 'santri'
               ? 'Catat absensi santri per kelas.'
               : 'Catat absensi ustaz dan ustadzah TPQ.'}
           </p>
         </div>
-        
+
         <div className="flex gap-3 w-full md:w-auto">
-          <input 
-            type="date" 
-            value={date} 
+          <input
+            type="date"
+            value={date}
             onChange={(e) => handleDateChange(e.target.value)}
-            className="px-4 py-2.5 bg-zinc-950/90 border border-zinc-800 text-white rounded-2xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
+            className="px-4 py-2.5 bg-white border-[1.5px] border-[#D5D8CE] text-[#1E2330] font-bold rounded-full text-sm focus:ring-2 focus:ring-[#D2E823] focus:border-[#1E2330] outline-none"
           />
           {activeTab === 'santri' && (
             <select
               value={classFilter}
               onChange={(e) => handleClassFilterChange(e.target.value)}
-              className="px-4 py-2.5 bg-zinc-950/90 border border-zinc-800 text-white rounded-2xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none cursor-pointer"
+              className="px-4 py-2.5 bg-white border-[1.5px] border-[#D5D8CE] text-[#1E2330] font-bold rounded-full text-sm focus:ring-2 focus:ring-[#D2E823] focus:border-[#1E2330] outline-none cursor-pointer"
             >
-              <option value="Semua Kelas" className="bg-zinc-950 text-white">Semua Kelas</option>
-              {classes.map(c => <option key={c} value={c} className="bg-zinc-950 text-white">{c}</option>)}
+              <option value="Semua Kelas" className="bg-white text-[#1E2330]">Semua Kelas</option>
+              {classes.map(c => <option key={c} value={c} className="bg-white text-[#1E2330]">{c}</option>)}
             </select>
           )}
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="inline-flex p-1.5 bg-zinc-950 rounded-2xl border border-zinc-800">
+      <div className="inline-flex p-1.5 bg-white rounded-full border-[1.5px] border-[#E0E2D9] shadow-xs">
         <button
           onClick={() => setActiveTab('santri')}
-          className={`px-6 py-2.5 text-xs font-bold rounded-xl flex items-center gap-2 transition-all ${
+          className={`px-6 py-2.5 text-xs font-extrabold rounded-full flex items-center gap-2 transition-all cursor-pointer ${
             activeTab === 'santri'
-              ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25'
-              : 'text-zinc-400 hover:text-white'
+              ? 'bg-[#D2E823] text-[#1E2330] border-[1.5px] border-[#1E2330] shadow-[0_2px_0_#1E2330]'
+              : 'text-[#676B5F] hover:text-[#1E2330]'
           }`}
         >
           <span className="material-symbols-outlined text-[18px]">group</span>
@@ -201,10 +201,10 @@ export default function AbsensiClient({
         </button>
         <button
           onClick={() => setActiveTab('ustadz')}
-          className={`px-6 py-2.5 text-xs font-bold rounded-xl flex items-center gap-2 transition-all ${
+          className={`px-6 py-2.5 text-xs font-extrabold rounded-full flex items-center gap-2 transition-all cursor-pointer ${
             activeTab === 'ustadz'
-              ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25'
-              : 'text-zinc-400 hover:text-white'
+              ? 'bg-[#D2E823] text-[#1E2330] border-[1.5px] border-[#1E2330] shadow-[0_2px_0_#1E2330]'
+              : 'text-[#676B5F] hover:text-[#1E2330]'
           }`}
         >
           <span className="material-symbols-outlined text-[18px]">shield_person</span>
@@ -214,58 +214,58 @@ export default function AbsensiClient({
 
       {/* Alert Message */}
       {message && (
-        <div className={`p-4 rounded-2xl flex items-center gap-2 text-xs font-semibold border ${message.type === 'success' ? 'bg-emerald-950/60 border-emerald-800 text-emerald-300' : 'bg-red-950/60 border-red-800 text-red-300'}`}>
+        <div className={`p-4 rounded-2xl flex items-center gap-2 text-xs font-bold border lt-enter ${message.type === 'success' ? 'bg-[#D1FADF] border-[#A6F4C5] text-[#254F1A]' : 'bg-[#FEE4E2] border-[#FECDCA] text-[#B42318]'}`}>
           <span className="material-symbols-outlined text-[20px]">{message.type === 'success' ? 'check_circle' : 'error'}</span>
           {message.text}
         </div>
       )}
 
       {/* Attendance List Card */}
-      <div className="bg-zinc-900/90 rounded-3xl shadow-xl border border-zinc-800 overflow-hidden">
-        <div className="p-4 bg-zinc-950/80 border-b border-zinc-800 flex justify-between items-center">
-          <h3 className="font-bold text-white text-sm">
+      <div className="lt-card rounded-[28px] overflow-hidden">
+        <div className="p-4 bg-[#F7F7F5] border-b border-[#E0E2D9] flex flex-wrap justify-between items-center gap-3">
+          <h3 className="font-extrabold text-[#1E2330] text-sm">
             {activeTab === 'santri'
               ? `Daftar Santri (${attendance.length})`
               : `Daftar Ustaz (${teacherAttendance.length})`}
           </h3>
           <div className="flex gap-2">
-            <button 
+            <button
               onClick={handleExportExcel}
-              className="bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-emerald-400 px-4 py-2 rounded-2xl flex items-center gap-2 font-semibold text-xs transition-colors"
+              className="lt-btn-outline px-4 py-2 rounded-full flex items-center gap-2 font-extrabold text-xs cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[18px]">download</span>
+              <span className="material-symbols-outlined text-[18px] text-[#254F1A]">download</span>
               Export Excel
             </button>
-            <button 
+            <button
               onClick={activeTab === 'santri' ? handleSave : handleSaveTeacher}
               disabled={loading}
-              className="bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-5 py-2 rounded-2xl flex items-center gap-2 font-bold text-xs shadow-md transition-all disabled:opacity-50"
+              className="lt-btn-lime px-5 py-2 rounded-full flex items-center gap-2 font-extrabold text-xs disabled:opacity-50 cursor-pointer"
             >
               <span className="material-symbols-outlined text-[18px]">save</span>
               {loading ? 'Menyimpan...' : 'Simpan Absensi'}
             </button>
           </div>
         </div>
-        
-        <div className="divide-y divide-zinc-800/60">
+
+        <div className="divide-y divide-[#EAECE6]">
           {activeTab === 'santri' ? (
             attendance.length === 0 ? (
-              <div className="p-8 text-center text-zinc-500 text-sm font-medium">
+              <div className="p-8 text-center text-[#676B5F] text-sm font-semibold">
                 Tidak ada santri di kelas ini.
               </div>
             ) : (
               attendance.map(student => (
-                <div key={student.student_id} className="p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 hover:bg-zinc-800/40 transition-colors">
+                <div key={student.student_id} className="p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 hover:bg-[#F7F7F5] transition-colors">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-500 text-white font-extrabold text-xs flex items-center justify-center shadow-md shadow-emerald-500/20">
+                    <div className="w-10 h-10 rounded-full bg-[#254F1A] text-[#D2E823] font-extrabold text-xs flex items-center justify-center shadow-xs">
                       {student.name.substring(0, 2).toUpperCase()}
                     </div>
                     <div>
-                      <p className="font-bold text-white text-sm">{student.name}</p>
-                      <p className="text-xs text-emerald-400 bg-emerald-950/80 border border-emerald-500/30 px-2.5 py-0.5 rounded-full inline-block mt-1 font-semibold">{student.class}</p>
+                      <p className="font-extrabold text-[#1E2330] text-sm">{student.name}</p>
+                      <p className="text-xs text-[#254F1A] bg-[#D1FADF] border border-[#254F1A]/15 px-2.5 py-0.5 rounded-full inline-block mt-1 font-bold">{student.class}</p>
                     </div>
                   </div>
-                  
+
                   <div className="flex flex-wrap gap-2 w-full md:w-auto">
                     {['Hadir', 'Izin', 'Sakit', 'Alpa'].map(status => {
                       const isActive = student.status === status;
@@ -273,10 +273,10 @@ export default function AbsensiClient({
                         <button
                           key={status}
                           onClick={() => handleStatusChange(student.student_id, status)}
-                          className={`flex-1 md:flex-none px-4 py-2 rounded-xl border text-xs font-bold transition-all ${
-                            isActive 
-                              ? statusColors[status] 
-                              : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-white'
+                          className={`flex-1 md:flex-none px-4 py-2 rounded-full border-[1.5px] text-xs font-extrabold transition-all active:scale-95 cursor-pointer ${
+                            isActive
+                              ? statusColors[status]
+                              : 'bg-white border-[#D5D8CE] text-[#676B5F] hover:border-[#1E2330] hover:text-[#1E2330]'
                           }`}
                         >
                           {status}
@@ -289,22 +289,22 @@ export default function AbsensiClient({
             )
           ) : (
             teacherAttendance.length === 0 ? (
-              <div className="p-8 text-center text-zinc-500 text-sm font-medium">
+              <div className="p-8 text-center text-[#676B5F] text-sm font-semibold">
                 Tidak ada ustaz terdaftar.
               </div>
             ) : (
               teacherAttendance.map(teacher => (
-                <div key={teacher.teacher_id} className="p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 hover:bg-zinc-800/40 transition-colors">
+                <div key={teacher.teacher_id} className="p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 hover:bg-[#F7F7F5] transition-colors">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-500 text-white font-extrabold text-xs flex items-center justify-center shadow-md shadow-emerald-500/20">
+                    <div className="w-10 h-10 rounded-full bg-[#254F1A] text-[#D2E823] font-extrabold text-xs flex items-center justify-center shadow-xs">
                       {teacher.name.substring(0, 2).toUpperCase()}
                     </div>
                     <div>
-                      <p className="font-bold text-white text-sm">{teacher.name}</p>
-                      <p className="text-xs text-teal-400 bg-teal-950/80 border border-teal-500/30 px-2.5 py-0.5 rounded-full inline-block mt-1 font-semibold">Ustaz/Guru</p>
+                      <p className="font-extrabold text-[#1E2330] text-sm">{teacher.name}</p>
+                      <p className="text-xs text-[#1E2330] bg-[#E9C0E9] px-2.5 py-0.5 rounded-full inline-block mt-1 font-bold">Ustaz/Guru</p>
                     </div>
                   </div>
-                  
+
                   <div className="flex flex-wrap gap-2 w-full md:w-auto">
                     {['Hadir', 'Izin', 'Sakit', 'Alpa'].map(status => {
                       const isActive = teacher.status === status;
@@ -312,10 +312,10 @@ export default function AbsensiClient({
                         <button
                           key={status}
                           onClick={() => handleTeacherStatusChange(teacher.teacher_id, status)}
-                          className={`flex-1 md:flex-none px-4 py-2 rounded-xl border text-xs font-bold transition-all ${
-                            isActive 
-                              ? statusColors[status] 
-                              : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-white'
+                          className={`flex-1 md:flex-none px-4 py-2 rounded-full border-[1.5px] text-xs font-extrabold transition-all active:scale-95 cursor-pointer ${
+                            isActive
+                              ? statusColors[status]
+                              : 'bg-white border-[#D5D8CE] text-[#676B5F] hover:border-[#1E2330] hover:text-[#1E2330]'
                           }`}
                         >
                           {status}
@@ -332,4 +332,3 @@ export default function AbsensiClient({
     </div>
   );
 }
-

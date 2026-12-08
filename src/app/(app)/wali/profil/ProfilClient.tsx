@@ -14,15 +14,14 @@ export default function ProfilClient({ parent, students, activeStudentId }: Prof
   const [avatar, setAvatar] = useState(parent?.avatar_url || '/logo.png');
   const [name, setName] = useState(parent?.name || '');
   const [phone, setPhone] = useState(parent?.phone || '');
-  
+
   const [loadingAvatar, setLoadingAvatar] = useState(false);
   const [loadingProfile, setLoadingProfile] = useState(false);
   const [loadingPassword, setLoadingPassword] = useState(false);
-  
+
   const [profileMsg, setProfileMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [passwordMsg, setPasswordMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  // Show/Hide password states
   const [showCurrentPw, setShowCurrentPw] = useState(false);
   const [showNewPw, setShowNewPw] = useState(false);
   const [showConfirmPw, setShowConfirmPw] = useState(false);
@@ -34,7 +33,6 @@ export default function ProfilClient({ parent, students, activeStudentId }: Prof
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Direct upload
     setLoadingAvatar(true);
     setProfileMsg(null);
     const formData = new FormData();
@@ -91,68 +89,66 @@ export default function ProfilClient({ parent, students, activeStudentId }: Prof
   return (
     <div className="max-w-md mx-auto space-y-6 pb-12">
       {/* Breadcrumbs */}
-      <nav className="text-xs text-zinc-400 flex gap-1 items-center px-1 font-medium">
-        <Link href="/wali" className="hover:text-emerald-400 transition-colors">Dashboard</Link>
-        <span className="material-symbols-outlined text-[12px] text-zinc-600">chevron_right</span>
-        <span className="text-white font-bold">Profil Saya</span>
+      <nav className="text-xs text-[#676B5F] flex gap-1 items-center px-1 font-semibold">
+        <Link href="/wali" className="hover:text-[#254F1A] transition-colors">Dashboard</Link>
+        <span className="material-symbols-outlined text-[12px] text-[#A9AFA0]">chevron_right</span>
+        <span className="text-[#1E2330] font-extrabold">Profil Saya</span>
       </nav>
 
       {/* Profile Card Header */}
-      <div className="bg-zinc-900/90 rounded-3xl p-6 shadow-xl border border-zinc-800 text-center relative flex flex-col items-center">
+      <div className="lt-card rounded-[32px] p-6 text-center relative flex flex-col items-center">
         <div className="relative group">
-          <div className="w-28 h-28 rounded-full border-4 border-zinc-800 overflow-hidden shadow-xl relative bg-zinc-950 flex items-center justify-center">
+          <div className="w-28 h-28 rounded-full border-2 border-[#1E2330] overflow-hidden shadow-[0_5px_0_#1E2330] relative bg-[#F3F3F1] flex items-center justify-center">
             {loadingAvatar ? (
-              <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-emerald-400">
+              <div className="absolute inset-0 bg-white/80 flex items-center justify-center text-[#254F1A]">
                 <span className="animate-spin material-symbols-outlined">sync</span>
               </div>
             ) : null}
             <img src={avatar} alt="Profile Photo" className="w-full h-full object-cover" />
           </div>
-          {/* Edit overlay */}
-          <button 
+          <button
             onClick={() => fileInputRef.current?.click()}
-            type="button" 
-            className="absolute bottom-0 right-0 w-8 h-8 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-full flex items-center justify-center shadow-lg hover:from-emerald-400 hover:to-teal-400 transition-colors cursor-pointer border-2 border-zinc-900"
+            type="button"
+            className="absolute bottom-0 right-0 w-9 h-9 bg-[#D2E823] text-[#1E2330] rounded-full flex items-center justify-center shadow-sm hover:scale-110 transition-transform cursor-pointer border-2 border-[#1E2330]"
           >
             <span className="material-symbols-outlined text-[16px]">edit</span>
           </button>
         </div>
 
-        <h3 className="text-xl font-extrabold text-white mt-4">{name || parent?.name}</h3>
-        <p className="text-xs text-zinc-400 mb-4 font-medium">{parent?.email}</p>
+        <h3 className="text-xl font-extrabold text-[#1E2330] mt-4">{name || parent?.name}</h3>
+        <p className="text-xs text-[#676B5F] mb-4 font-semibold">{parent?.email}</p>
 
-        {/* File Input */}
-        <input 
-          type="file" 
-          ref={fileInputRef} 
-          onChange={handleFileChange} 
-          accept="image/*" 
-          className="hidden" 
+        <input
+          type="file"
+          ref={fileInputRef}
+          onChange={handleFileChange}
+          accept="image/*"
+          className="hidden"
         />
 
-        <button 
+        <button
           onClick={() => fileInputRef.current?.click()}
           type="button"
           disabled={loadingAvatar}
-          className="flex items-center justify-center gap-2 px-6 py-2.5 border border-dashed border-emerald-500/50 bg-emerald-950/40 hover:bg-emerald-950/80 text-emerald-400 font-bold rounded-2xl text-xs transition-colors cursor-pointer"
+          className="lt-btn-outline flex items-center justify-center gap-2 px-6 py-2.5 font-extrabold rounded-full text-xs cursor-pointer"
         >
-          <span className="material-symbols-outlined text-[18px]">cloud_upload</span>
+          <span className="material-symbols-outlined text-[18px] text-[#254F1A]">cloud_upload</span>
           {loadingAvatar ? 'Mengunggah...' : 'Upload Foto Baru'}
         </button>
-        <span className="text-[10px] text-zinc-500 mt-2 font-medium">JPG, GIF atau PNG. Max size of 2MB</span>
+        <span className="text-[10px] text-[#676B5F] mt-2 font-semibold">JPG, GIF atau PNG. Max size of 2MB</span>
       </div>
 
       {profileMsg && (
-        <div className={`p-4 rounded-2xl flex items-center gap-2 text-xs font-semibold border ${profileMsg.type === 'success' ? 'bg-emerald-950/60 border-emerald-800 text-emerald-300' : 'bg-red-950/60 border-red-800 text-red-300'}`}>
+        <div className={`p-4 rounded-2xl flex items-center gap-2 text-xs font-bold border lt-enter ${profileMsg.type === 'success' ? 'bg-[#D1FADF] border-[#A6F4C5] text-[#254F1A]' : 'bg-[#FEE4E2] border-[#FECDCA] text-[#B42318]'}`}>
           <span className="material-symbols-outlined text-[18px]">{profileMsg.type === 'success' ? 'check_circle' : 'error'}</span>
           {profileMsg.text}
         </div>
       )}
 
       {/* Data Santri (Anak) Card */}
-      <div className="bg-zinc-900/90 rounded-3xl p-6 shadow-xl border border-zinc-800">
-        <h3 className="text-lg font-extrabold text-white flex items-center gap-2 mb-4">
-          <span className="material-symbols-outlined text-emerald-400 text-[22px] font-bold">group</span>
+      <div className="lt-card rounded-[28px] p-6">
+        <h3 className="text-lg font-extrabold text-[#1E2330] flex items-center gap-2 mb-4">
+          <span className="material-symbols-outlined text-[#254F1A] text-[22px] font-bold">group</span>
           Data Santri (Anak)
         </h3>
 
@@ -160,15 +156,15 @@ export default function ProfilClient({ parent, students, activeStudentId }: Prof
           {students.map((student) => {
             const isSelected = student.id === activeStudentId;
             return (
-              <div 
-                key={student.id} 
-                className={`flex justify-between items-center p-3.5 rounded-2xl border transition-colors ${
-                  isSelected ? 'bg-zinc-950 border-emerald-500/50' : 'bg-zinc-950/60 border-zinc-800/80'
+              <div
+                key={student.id}
+                className={`flex justify-between items-center p-3.5 rounded-2xl border-[1.5px] transition-colors ${
+                  isSelected ? 'bg-[#D2E823]/25 border-[#1E2330]' : 'bg-[#F7F7F5] border-[#E0E2D9]'
                 }`}
               >
                 <div>
-                  <h4 className="font-bold text-white text-sm">{student.name}</h4>
-                  <div className="flex gap-2 text-[11px] text-zinc-400 mt-1">
+                  <h4 className="font-extrabold text-[#1E2330] text-sm">{student.name}</h4>
+                  <div className="flex gap-2 text-[11px] text-[#676B5F] font-semibold mt-1">
                     <span className="flex items-center gap-0.5">
                       <span className="material-symbols-outlined text-[12px]">school</span>
                       Kelas {student.class}
@@ -181,14 +177,14 @@ export default function ProfilClient({ parent, students, activeStudentId }: Prof
                 </div>
 
                 {isSelected ? (
-                  <span className="px-3 py-1 bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-bold rounded-xl shadow-md">
+                  <span className="px-3.5 py-1 bg-[#254F1A] text-[#D2E823] text-xs font-extrabold rounded-full">
                     Terpilih
                   </span>
                 ) : (
                   <button
                     onClick={() => handleSelectStudent(student.id)}
                     type="button"
-                    className="px-3 py-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-bold rounded-xl cursor-pointer transition-colors border border-zinc-700"
+                    className="lt-btn-outline px-3.5 py-1 text-xs font-extrabold rounded-full cursor-pointer"
                   >
                     Pilih
                   </button>
@@ -200,55 +196,55 @@ export default function ProfilClient({ parent, students, activeStudentId }: Prof
       </div>
 
       {/* Informasi Pribadi Card */}
-      <div className="bg-zinc-900/90 rounded-3xl p-6 shadow-xl border border-zinc-800">
-        <h3 className="text-lg font-extrabold text-white flex items-center gap-2 mb-4">
-          <span className="material-symbols-outlined text-emerald-400 text-[22px]">person</span>
+      <div className="lt-card rounded-[28px] p-6">
+        <h3 className="text-lg font-extrabold text-[#1E2330] flex items-center gap-2 mb-4">
+          <span className="material-symbols-outlined text-[#254F1A] text-[22px]">person</span>
           Informasi Pribadi
         </h3>
 
         <form onSubmit={handleProfileSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Nama Lengkap</label>
-            <input 
-              type="text" 
-              name="name" 
-              value={name} 
+            <label className="block text-xs font-extrabold uppercase tracking-wider text-[#676B5F] mb-1.5">Nama Lengkap</label>
+            <input
+              type="text"
+              name="name"
+              value={name}
               onChange={(e) => setName(e.target.value)}
-              required 
-              className="w-full px-4 py-3 bg-zinc-950 border border-zinc-800 text-white rounded-2xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm font-medium"
+              required
+              className="w-full px-4 py-3 bg-[#F3F3F1] focus:bg-white border-[1.5px] border-[#D5D8CE] text-[#1E2330] rounded-2xl focus:ring-2 focus:ring-[#D2E823] focus:border-[#1E2330] outline-none text-sm font-semibold"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Nomor Telepon (WhatsApp)</label>
-            <input 
-              type="text" 
-              name="phone" 
-              value={phone} 
+            <label className="block text-xs font-extrabold uppercase tracking-wider text-[#676B5F] mb-1.5">Nomor Telepon (WhatsApp)</label>
+            <input
+              type="text"
+              name="phone"
+              value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              required 
-              className="w-full px-4 py-3 bg-zinc-950 border border-zinc-800 text-white rounded-2xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm font-medium"
+              required
+              className="w-full px-4 py-3 bg-[#F3F3F1] focus:bg-white border-[1.5px] border-[#D5D8CE] text-[#1E2330] rounded-2xl focus:ring-2 focus:ring-[#D2E823] focus:border-[#1E2330] outline-none text-sm font-semibold"
             />
           </div>
 
           <div>
             <div className="flex justify-between items-center mb-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400">Email</label>
-              <span className="text-[10px] bg-zinc-950 text-zinc-500 font-bold px-2 py-0.5 rounded-full border border-zinc-800 uppercase">Readonly</span>
+              <label className="block text-xs font-extrabold uppercase tracking-wider text-[#676B5F]">Email</label>
+              <span className="text-[10px] bg-[#F3F3F1] text-[#676B5F] font-extrabold px-2.5 py-0.5 rounded-full border border-[#E0E2D9] uppercase">Readonly</span>
             </div>
-            <input 
-              type="email" 
-              value={parent?.email} 
-              readOnly 
-              className="w-full px-4 py-3 bg-zinc-950/50 border border-zinc-800/60 text-zinc-500 rounded-2xl outline-none text-sm cursor-not-allowed"
+            <input
+              type="email"
+              value={parent?.email}
+              readOnly
+              className="w-full px-4 py-3 bg-[#EAECE6] border border-[#D5D8CE] text-[#676B5F] rounded-2xl outline-none text-sm font-semibold cursor-not-allowed"
             />
-            <p className="text-[10px] text-zinc-500 mt-1 font-medium">Email digunakan untuk login dan tidak dapat diubah.</p>
+            <p className="text-[10px] text-[#676B5F] mt-1 font-semibold">Email digunakan untuk login dan tidak dapat diubah.</p>
           </div>
 
           <button
             type="submit"
             disabled={loadingProfile}
-            className="flex items-center justify-center gap-1.5 w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-bold py-3 rounded-2xl text-xs shadow-lg shadow-emerald-500/25 transition-all cursor-pointer"
+            className="flex items-center justify-center gap-1.5 w-full lt-btn-lime font-extrabold py-3 rounded-full text-xs cursor-pointer"
           >
             <span className="material-symbols-outlined text-[16px]">save</span>
             {loadingProfile ? 'Menyimpan...' : 'Simpan Profil'}
@@ -257,34 +253,34 @@ export default function ProfilClient({ parent, students, activeStudentId }: Prof
       </div>
 
       {passwordMsg && (
-        <div className={`p-4 rounded-2xl flex items-center gap-2 text-xs font-semibold border ${passwordMsg.type === 'success' ? 'bg-emerald-950/60 border-emerald-800 text-emerald-300' : 'bg-red-950/60 border-red-800 text-red-300'}`}>
+        <div className={`p-4 rounded-2xl flex items-center gap-2 text-xs font-bold border lt-enter ${passwordMsg.type === 'success' ? 'bg-[#D1FADF] border-[#A6F4C5] text-[#254F1A]' : 'bg-[#FEE4E2] border-[#FECDCA] text-[#B42318]'}`}>
           <span className="material-symbols-outlined text-[18px]">{passwordMsg.type === 'success' ? 'check_circle' : 'error'}</span>
           {passwordMsg.text}
         </div>
       )}
 
       {/* Keamanan Akun Card */}
-      <div className="bg-zinc-900/90 rounded-3xl p-6 shadow-xl border border-zinc-800">
-        <h3 className="text-lg font-extrabold text-white flex items-center gap-2 mb-4">
-          <span className="material-symbols-outlined text-emerald-400 text-[22px]">lock</span>
+      <div className="lt-card rounded-[28px] p-6">
+        <h3 className="text-lg font-extrabold text-[#1E2330] flex items-center gap-2 mb-4">
+          <span className="material-symbols-outlined text-[#254F1A] text-[22px]">lock</span>
           Keamanan Akun
         </h3>
 
         <form ref={pwFormRef} onSubmit={handlePasswordSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Password Saat Ini</label>
+            <label className="block text-xs font-extrabold uppercase tracking-wider text-[#676B5F] mb-1.5">Password Saat Ini</label>
             <div className="relative">
-              <input 
-                type={showCurrentPw ? 'text' : 'password'} 
-                name="current_password" 
+              <input
+                type={showCurrentPw ? 'text' : 'password'}
+                name="current_password"
                 placeholder="••••••••"
-                required 
-                className="w-full px-4 py-3 pr-10 bg-zinc-950 border border-zinc-800 text-white placeholder-zinc-500 rounded-2xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm"
+                required
+                className="w-full px-4 py-3 pr-10 bg-[#F3F3F1] focus:bg-white border-[1.5px] border-[#D5D8CE] text-[#1E2330] placeholder-[#8E9285] rounded-2xl focus:ring-2 focus:ring-[#D2E823] focus:border-[#1E2330] outline-none text-sm font-semibold"
               />
-              <button 
-                type="button" 
-                onClick={() => setShowCurrentPw(!showCurrentPw)} 
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-400 hover:text-white cursor-pointer"
+              <button
+                type="button"
+                onClick={() => setShowCurrentPw(!showCurrentPw)}
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#676B5F] hover:text-[#1E2330] cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[20px]">
                   {showCurrentPw ? 'visibility_off' : 'visibility'}
@@ -294,19 +290,19 @@ export default function ProfilClient({ parent, students, activeStudentId }: Prof
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Password Baru</label>
+            <label className="block text-xs font-extrabold uppercase tracking-wider text-[#676B5F] mb-1.5">Password Baru</label>
             <div className="relative">
-              <input 
-                type={showNewPw ? 'text' : 'password'} 
-                name="new_password" 
+              <input
+                type={showNewPw ? 'text' : 'password'}
+                name="new_password"
                 placeholder="Minimal 8 karakter"
-                required 
-                className="w-full px-4 py-3 pr-10 bg-zinc-950 border border-zinc-800 text-white placeholder-zinc-500 rounded-2xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm"
+                required
+                className="w-full px-4 py-3 pr-10 bg-[#F3F3F1] focus:bg-white border-[1.5px] border-[#D5D8CE] text-[#1E2330] placeholder-[#8E9285] rounded-2xl focus:ring-2 focus:ring-[#D2E823] focus:border-[#1E2330] outline-none text-sm font-semibold"
               />
-              <button 
-                type="button" 
-                onClick={() => setShowNewPw(!showNewPw)} 
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-400 hover:text-white cursor-pointer"
+              <button
+                type="button"
+                onClick={() => setShowNewPw(!showNewPw)}
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#676B5F] hover:text-[#1E2330] cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[20px]">
                   {showNewPw ? 'visibility_off' : 'visibility'}
@@ -316,19 +312,19 @@ export default function ProfilClient({ parent, students, activeStudentId }: Prof
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Konfirmasi Password Baru</label>
+            <label className="block text-xs font-extrabold uppercase tracking-wider text-[#676B5F] mb-1.5">Konfirmasi Password Baru</label>
             <div className="relative">
-              <input 
-                type={showConfirmPw ? 'text' : 'password'} 
-                name="confirm_password" 
+              <input
+                type={showConfirmPw ? 'text' : 'password'}
+                name="confirm_password"
                 placeholder="Ulangi password baru"
-                required 
-                className="w-full px-4 py-3 pr-10 bg-zinc-950 border border-zinc-800 text-white placeholder-zinc-500 rounded-2xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm"
+                required
+                className="w-full px-4 py-3 pr-10 bg-[#F3F3F1] focus:bg-white border-[1.5px] border-[#D5D8CE] text-[#1E2330] placeholder-[#8E9285] rounded-2xl focus:ring-2 focus:ring-[#D2E823] focus:border-[#1E2330] outline-none text-sm font-semibold"
               />
-              <button 
-                type="button" 
-                onClick={() => setShowConfirmPw(!showConfirmPw)} 
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-400 hover:text-white cursor-pointer"
+              <button
+                type="button"
+                onClick={() => setShowConfirmPw(!showConfirmPw)}
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#676B5F] hover:text-[#1E2330] cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[20px]">
                   {showConfirmPw ? 'visibility_off' : 'visibility'}
@@ -340,7 +336,7 @@ export default function ProfilClient({ parent, students, activeStudentId }: Prof
           <button
             type="submit"
             disabled={loadingPassword}
-            className="w-full bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700 font-bold py-3 rounded-2xl text-xs shadow-md transition-colors cursor-pointer"
+            className="w-full lt-btn-dark font-extrabold py-3 rounded-full text-xs cursor-pointer"
           >
             {loadingPassword ? 'Memproses...' : 'Ubah Password'}
           </button>

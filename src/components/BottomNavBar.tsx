@@ -25,7 +25,7 @@ const BottomNavBar = ({ role = 'guru' }: { role?: string }) => {
   const navItems = role === 'guru' ? guruNavItems : waliNavItems;
 
   return (
-    <nav className="fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-lg z-50 bg-zinc-950/90 backdrop-blur-xl rounded-2xl shadow-2xl border border-zinc-800 p-1.5 transition-all duration-300">
+    <nav className="fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-lg z-50 bg-white/95 backdrop-blur-xl rounded-full shadow-[0_12px_32px_-8px_rgba(30,35,48,0.18)] border-[1.5px] border-[#E0E2D9] px-2 py-1.5 transition-all duration-300">
       <div className="flex justify-around items-center h-14">
         {navItems.map((item) => {
           const isActive =
@@ -37,28 +37,28 @@ const BottomNavBar = ({ role = 'guru' }: { role?: string }) => {
             <Link
               key={item.label}
               href={item.href}
-              className="relative flex flex-col items-center justify-center flex-1 h-full gap-0.5 active:scale-95 transition-all duration-200 group"
+              className="relative flex flex-col items-center justify-center flex-1 h-full gap-0.5 active:scale-90 transition-all duration-200 group"
             >
               <div
-                className={`relative flex items-center justify-center w-12 h-7 rounded-xl transition-all duration-300 ${
+                className={`relative flex items-center justify-center w-12 h-7 rounded-full transition-all duration-300 ${
                   isActive
-                    ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/30 scale-105'
-                    : 'text-zinc-400 group-hover:text-emerald-400'
+                    ? 'bg-[#D2E823] text-[#1E2330] border-[1.5px] border-[#1E2330] shadow-[0_2px_0_#1E2330] scale-105 lt-pop'
+                    : 'text-[#676B5F] group-hover:text-[#1E2330] group-hover:bg-[#F3F3F1]'
                 }`}
               >
                 <span
                   className={`material-symbols-outlined text-[20px] transition-transform duration-200 ${
-                    isActive ? 'scale-110' : ''
+                    isActive ? 'scale-105' : 'group-hover:scale-110'
                   }`}
                 >
                   {item.icon}
                 </span>
               </div>
               <span
-                className={`text-[11px] font-semibold tracking-tight transition-colors duration-200 ${
+                className={`text-[11px] tracking-tight transition-colors duration-200 ${
                   isActive
-                    ? 'text-emerald-400 font-bold'
-                    : 'text-zinc-400'
+                    ? 'text-[#1E2330] font-extrabold'
+                    : 'text-[#676B5F] font-semibold group-hover:text-[#1E2330]'
                 }`}
               >
                 {item.label}
@@ -72,5 +72,3 @@ const BottomNavBar = ({ role = 'guru' }: { role?: string }) => {
 };
 
 export default BottomNavBar;
-
-

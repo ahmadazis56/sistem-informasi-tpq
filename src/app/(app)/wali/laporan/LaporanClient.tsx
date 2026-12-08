@@ -31,14 +31,12 @@ export default function LaporanClient({ studentName, iqroHistory, sholatHistory,
   const [activeTab, setActiveTab] = useState<'hafalan' | 'iqro' | 'sholat'>('hafalan');
   const [expandedSurah, setExpandedSurah] = useState<string | null>(null);
 
-  // Calculate statistics for Juz 30
   const memorizedSurahs = hafalanHistory.filter(
     (h: any) => h.status === 'SEMPURNA' || h.status === 'LANCAR'
   );
   const totalMemorized = memorizedSurahs.length;
   const percentage = Math.round((totalMemorized / surahsJuz30.length) * 100);
 
-  // Group sholat progress by category
   const sholatGrouped = sholatHistory.reduce((acc: any, curr: any) => {
     if (!acc[curr.category]) acc[curr.category] = [];
     acc[curr.category].push(curr);
@@ -48,23 +46,23 @@ export default function LaporanClient({ studentName, iqroHistory, sholatHistory,
   return (
     <div className="max-w-md mx-auto space-y-6 pb-12">
       {/* Breadcrumbs */}
-      <nav className="text-xs text-zinc-400 flex gap-1 items-center px-1 font-medium">
-        <Link href="/wali" className="hover:text-emerald-400 transition-colors">Dashboard</Link>
-        <span className="material-symbols-outlined text-[12px] text-zinc-600">chevron_right</span>
-        <span className="text-white font-bold">Laporan Progres</span>
+      <nav className="text-xs text-[#676B5F] flex gap-1 items-center px-1 font-semibold">
+        <Link href="/wali" className="hover:text-[#254F1A] transition-colors">Dashboard</Link>
+        <span className="material-symbols-outlined text-[12px] text-[#A9AFA0]">chevron_right</span>
+        <span className="text-[#1E2330] font-extrabold">Laporan Progres</span>
       </nav>
 
       <div>
-        <h2 className="text-2xl font-extrabold text-white tracking-tight">Rapor Progres Santri</h2>
-        <p className="text-zinc-400 text-sm font-medium">Laporan pencapaian belajar untuk <strong className="text-emerald-400">{studentName}</strong>.</p>
+        <h2 className="text-2xl font-extrabold text-[#1E2330] tracking-tight">Rapor Progres Santri</h2>
+        <p className="text-[#676B5F] text-sm font-semibold">Laporan pencapaian belajar untuk <strong className="text-[#254F1A]">{studentName}</strong>.</p>
       </div>
 
       {/* Tabs */}
-      <div className="flex bg-zinc-950 rounded-2xl shadow-xl p-1.5 border border-zinc-800">
+      <div className="flex bg-white rounded-full shadow-xs p-1.5 border-[1.5px] border-[#E0E2D9] gap-1">
         <button
           onClick={() => setActiveTab('hafalan')}
-          className={`flex-1 py-3 text-xs font-bold rounded-xl transition-all flex flex-col items-center justify-center gap-1 ${
-            activeTab === 'hafalan' ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25' : 'text-zinc-400 hover:text-white'
+          className={`flex-1 py-2.5 text-xs font-extrabold rounded-full transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
+            activeTab === 'hafalan' ? 'bg-[#D2E823] text-[#1E2330] border-[1.5px] border-[#1E2330] shadow-[0_2px_0_#1E2330]' : 'text-[#676B5F] hover:text-[#1E2330]'
           }`}
         >
           <span className="material-symbols-outlined text-[20px]">menu_book</span>
@@ -72,8 +70,8 @@ export default function LaporanClient({ studentName, iqroHistory, sholatHistory,
         </button>
         <button
           onClick={() => setActiveTab('iqro')}
-          className={`flex-1 py-3 text-xs font-bold rounded-xl transition-all flex flex-col items-center justify-center gap-1 ${
-            activeTab === 'iqro' ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25' : 'text-zinc-400 hover:text-white'
+          className={`flex-1 py-2.5 text-xs font-extrabold rounded-full transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
+            activeTab === 'iqro' ? 'bg-[#D2E823] text-[#1E2330] border-[1.5px] border-[#1E2330] shadow-[0_2px_0_#1E2330]' : 'text-[#676B5F] hover:text-[#1E2330]'
           }`}
         >
           <span className="material-symbols-outlined text-[20px]">auto_stories</span>
@@ -81,8 +79,8 @@ export default function LaporanClient({ studentName, iqroHistory, sholatHistory,
         </button>
         <button
           onClick={() => setActiveTab('sholat')}
-          className={`flex-1 py-3 text-xs font-bold rounded-xl transition-all flex flex-col items-center justify-center gap-1 ${
-            activeTab === 'sholat' ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25' : 'text-zinc-400 hover:text-white'
+          className={`flex-1 py-2.5 text-xs font-extrabold rounded-full transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
+            activeTab === 'sholat' ? 'bg-[#D2E823] text-[#1E2330] border-[1.5px] border-[#1E2330] shadow-[0_2px_0_#1E2330]' : 'text-[#676B5F] hover:text-[#1E2330]'
           }`}
         >
           <span className="material-symbols-outlined text-[20px]">man_4</span>
@@ -94,25 +92,25 @@ export default function LaporanClient({ studentName, iqroHistory, sholatHistory,
       {activeTab === 'hafalan' && (
         <div className="space-y-6">
           {/* Summary Banner */}
-          <div className="bg-gradient-to-br from-emerald-950/80 via-zinc-900 to-black border border-emerald-500/30 rounded-3xl p-5 shadow-xl">
-            <h3 className="font-bold text-emerald-400 text-xs flex items-center gap-1.5 mb-2 uppercase tracking-wider">
+          <div className="bg-[#254F1A] border-2 border-[#1E2330] rounded-[28px] p-5 shadow-[0_6px_0_#1E2330] text-white">
+            <h3 className="font-extrabold text-[#D2E823] text-xs flex items-center gap-1.5 mb-2 uppercase tracking-wider">
               <span className="material-symbols-outlined text-[18px]">verified</span>
               Pencapaian Hafalan Juz 30
             </h3>
             <div className="flex justify-between items-baseline mb-2">
-              <span className="text-3xl font-black text-white">{totalMemorized} <span className="text-sm font-semibold text-zinc-400">dari {surahsJuz30.length} surah</span></span>
-              <span className="text-sm font-bold text-emerald-400">{percentage}% Selesai</span>
+              <span className="text-3xl font-black text-white">{totalMemorized} <span className="text-sm font-semibold text-[#D8E8D2]">dari {surahsJuz30.length} surah</span></span>
+              <span className="text-xs font-extrabold bg-[#D2E823] text-[#1E2330] px-2.5 py-0.5 rounded-full">{percentage}% Selesai</span>
             </div>
-            <div className="w-full bg-zinc-950 rounded-full h-2.5 border border-zinc-800">
-              <div className="bg-gradient-to-r from-emerald-500 to-teal-500 h-2.5 rounded-full" style={{ width: `${percentage}%` }}></div>
+            <div className="w-full bg-white/20 rounded-full h-2.5 overflow-hidden">
+              <div className="bg-[#D2E823] h-2.5 rounded-full transition-all duration-500" style={{ width: `${percentage}%` }}></div>
             </div>
           </div>
 
           {/* Surah List */}
-          <div className="bg-zinc-900/90 rounded-3xl p-4 shadow-xl border border-zinc-800">
+          <div className="lt-card rounded-[28px] p-4">
             <div className="flex justify-between items-center mb-4 px-1">
-              <h4 className="text-sm font-bold text-white">Checklist Hafalan Surah</h4>
-              <span className="text-[10px] text-zinc-400 italic">Klik surah untuk detail</span>
+              <h4 className="text-sm font-extrabold text-[#1E2330]">Checklist Hafalan Surah</h4>
+              <span className="text-[10px] text-[#676B5F] font-semibold italic">Klik surah untuk detail</span>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
@@ -123,17 +121,16 @@ export default function LaporanClient({ studentName, iqroHistory, sholatHistory,
                 const status = record?.status || 'BELUM';
                 const isExpanded = expandedSurah === surah;
 
-                // Determine badge colors based on status
                 const getStatusStyles = () => {
                   switch (status) {
                     case 'SEMPURNA':
-                      return 'bg-emerald-950/80 border-emerald-500/30 text-emerald-400 hover:bg-emerald-900/60';
+                      return 'bg-[#D1FADF] border-[#254F1A]/25 text-[#254F1A] hover:border-[#1E2330]';
                     case 'LANCAR':
-                      return 'bg-teal-950/80 border-teal-500/30 text-teal-400 hover:bg-teal-900/60';
+                      return 'bg-[#D2E823]/35 border-[#1E2330]/20 text-[#1E2330] hover:border-[#1E2330]';
                     case 'BELUM LANCAR':
-                      return 'bg-amber-950/80 border-amber-500/30 text-amber-400 hover:bg-amber-900/60';
+                      return 'bg-[#FEF3C7] border-[#F59E0B]/25 text-[#92400E] hover:border-[#92400E]';
                     default:
-                      return 'bg-zinc-950 border-zinc-800 text-zinc-500 hover:bg-zinc-900';
+                      return 'bg-[#F7F7F5] border-[#E0E2D9] text-[#676B5F] hover:bg-white hover:border-[#1E2330]';
                   }
                 };
 
@@ -142,12 +139,12 @@ export default function LaporanClient({ studentName, iqroHistory, sholatHistory,
                     <button
                       onClick={() => setExpandedSurah(isExpanded ? null : surah)}
                       type="button"
-                      className={`w-full flex justify-between items-center px-4 py-3 rounded-2xl border text-xs text-left transition-colors cursor-pointer ${getStatusStyles()}`}
+                      className={`w-full flex justify-between items-center px-4 py-3 rounded-2xl border-[1.5px] text-xs text-left transition-all cursor-pointer active:scale-[0.99] ${getStatusStyles()}`}
                     >
-                      <span className="font-bold flex items-center gap-2">
+                      <span className="font-extrabold flex items-center gap-2">
                         <span className="material-symbols-outlined text-[16px]">
-                          {status === 'SEMPURNA' ? 'check_circle' : 
-                           status === 'LANCAR' ? 'stars' : 
+                          {status === 'SEMPURNA' ? 'check_circle' :
+                           status === 'LANCAR' ? 'stars' :
                            status === 'BELUM LANCAR' ? 'pending' : 'circle'}
                         </span>
                         {surah}
@@ -156,23 +153,22 @@ export default function LaporanClient({ studentName, iqroHistory, sholatHistory,
                         {status === 'BELUM' ? 'Belum Hafal' : status}
                       </span>
                     </button>
-                    
-                    {/* Expandable details panel */}
+
                     {isExpanded && (
-                      <div className="mt-1 p-4 rounded-2xl bg-zinc-950 border border-zinc-800 text-xs text-zinc-300 space-y-2 mx-1">
+                      <div className="mt-1.5 p-4 rounded-2xl bg-[#F7F7F5] border border-[#E0E2D9] text-xs text-[#676B5F] space-y-2 mx-1 lt-enter">
                         <div className="flex justify-between">
-                          <span className="text-zinc-400">Status Belajar:</span>
-                          <strong className="font-semibold text-white">{status === 'BELUM' ? 'Belum Hafal' : status}</strong>
+                          <span>Status Belajar:</span>
+                          <strong className="font-extrabold text-[#1E2330]">{status === 'BELUM' ? 'Belum Hafal' : status}</strong>
                         </div>
                         {record?.created_at && (
                           <div className="flex justify-between">
-                            <span className="text-zinc-400">Diupdate Pada:</span>
-                            <strong className="font-semibold text-white">{formatDate(record.created_at)}</strong>
+                            <span>Diupdate Pada:</span>
+                            <strong className="font-extrabold text-[#1E2330]">{formatDate(record.created_at)}</strong>
                           </div>
                         )}
                         <div>
-                          <span className="text-zinc-400">Catatan Pengajar:</span>
-                          <p className="mt-1 italic text-zinc-300 bg-zinc-900 p-2.5 rounded-xl border border-zinc-800">
+                          <span>Catatan Pengajar:</span>
+                          <p className="mt-1 italic text-[#1E2330] bg-white p-2.5 rounded-xl border border-[#E0E2D9]">
                             {record?.notes ? `"${record.notes}"` : 'Tidak ada catatan khusus.'}
                           </p>
                         </div>
@@ -188,32 +184,31 @@ export default function LaporanClient({ studentName, iqroHistory, sholatHistory,
 
       {/* Iqro / Quran Tab */}
       {activeTab === 'iqro' && (
-        <div className="bg-zinc-900/90 rounded-3xl p-6 shadow-xl border border-zinc-800">
-          <h3 className="text-lg font-extrabold text-white flex items-center gap-2 mb-6">
-            <span className="material-symbols-outlined text-emerald-400 text-[22px]">history</span>
+        <div className="lt-card rounded-[28px] p-6">
+          <h3 className="text-lg font-extrabold text-[#1E2330] flex items-center gap-2 mb-6">
+            <span className="material-symbols-outlined text-[#254F1A] text-[22px]">history</span>
             Riwayat Pembelajaran Mengaji
           </h3>
 
           {iqroHistory.length === 0 ? (
-            <p className="text-zinc-500 text-sm text-center py-8 font-medium">Belum ada riwayat perkembangan mengaji.</p>
+            <p className="text-[#676B5F] text-sm text-center py-8 font-semibold">Belum ada riwayat perkembangan mengaji.</p>
           ) : (
-            <div className="relative border-l-2 border-emerald-500/30 pl-4 ml-2 space-y-6">
+            <div className="relative border-l-2 border-[#254F1A]/30 pl-4 ml-2 space-y-6">
               {iqroHistory.map((item: any, idx: number) => (
                 <div key={item.id || idx} className="relative">
-                  {/* Timeline dot */}
-                  <span className="absolute -left-[23px] top-1.5 w-3 h-3 bg-emerald-500 rounded-full ring-4 ring-zinc-900"></span>
-                  
-                  <div className="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-1">
+                  <span className="absolute -left-[23px] top-1.5 w-3 h-3 bg-[#D2E823] border-2 border-[#1E2330] rounded-full"></span>
+
+                  <div className="p-4 rounded-2xl bg-[#F7F7F5] border border-[#E0E2D9] space-y-1">
                     <div className="flex justify-between items-start">
-                      <span className="text-[10px] text-zinc-400 font-medium">{formatDate(item.created_at)}</span>
-                      <span className="bg-emerald-950/80 text-emerald-400 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-emerald-500/30">
+                      <span className="text-[10px] text-[#676B5F] font-semibold">{formatDate(item.created_at)}</span>
+                      <span className="bg-[#D1FADF] text-[#254F1A] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
                         {item.level}
                       </span>
                     </div>
-                    <h4 className="font-bold text-white text-sm">{item.page_surah}</h4>
+                    <h4 className="font-extrabold text-[#1E2330] text-sm">{item.page_surah}</h4>
                     {item.notes && (
-                      <p className="text-xs text-zinc-400 italic mt-1.5 bg-zinc-900 p-2.5 rounded-xl border border-zinc-800">
-                        "{item.notes}"
+                      <p className="text-xs text-[#676B5F] italic mt-1.5 bg-white p-2.5 rounded-xl border border-[#E0E2D9]">
+                        &ldquo;{item.notes}&rdquo;
                       </p>
                     )}
                   </div>
@@ -228,33 +223,33 @@ export default function LaporanClient({ studentName, iqroHistory, sholatHistory,
       {activeTab === 'sholat' && (
         <div className="space-y-4">
           {sholatHistory.length === 0 ? (
-            <div className="bg-zinc-900/90 rounded-3xl p-6 shadow-xl border border-zinc-800 text-center py-8">
-              <p className="text-zinc-500 text-sm font-medium">Belum ada riwayat penilaian sholat.</p>
+            <div className="lt-card rounded-[28px] p-6 text-center py-8">
+              <p className="text-[#676B5F] text-sm font-semibold">Belum ada riwayat penilaian sholat.</p>
             </div>
           ) : (
             Object.entries(sholatGrouped).map(([category, items]: [string, any]) => (
-              <div key={category} className="bg-zinc-900/90 rounded-3xl p-5 shadow-xl border border-zinc-800">
-                <h4 className="font-bold text-white text-sm mb-3 flex items-center gap-1.5 pb-2 border-b border-zinc-800">
-                  <span className="material-symbols-outlined text-emerald-400 text-[18px]">bookmark</span>
+              <div key={category} className="lt-card rounded-[28px] p-5">
+                <h4 className="font-extrabold text-[#1E2330] text-sm mb-3 flex items-center gap-1.5 pb-2 border-b border-[#EAECE6]">
+                  <span className="material-symbols-outlined text-[#254F1A] text-[18px]">bookmark</span>
                   {category}
                 </h4>
 
                 <div className="space-y-3">
                   {items.map((item: any) => (
-                    <div key={item.id} className="p-3.5 bg-zinc-950 border border-zinc-800 rounded-2xl space-y-1.5">
+                    <div key={item.id} className="p-3.5 bg-[#F7F7F5] border border-[#E0E2D9] rounded-2xl space-y-1.5">
                       <div className="flex justify-between items-start">
-                        <span className="text-xs font-bold text-white">{item.item_name}</span>
-                        <span className={`text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider border ${
-                          item.status === 'SEMPURNA' ? 'bg-emerald-950/80 text-emerald-400 border-emerald-500/30' :
-                          item.status === 'LANCAR' ? 'bg-teal-950/80 text-teal-400 border-teal-500/30' :
-                          'bg-amber-950/80 text-amber-400 border-amber-500/30'
+                        <span className="text-xs font-extrabold text-[#1E2330]">{item.item_name}</span>
+                        <span className={`text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider ${
+                          item.status === 'SEMPURNA' ? 'bg-[#D1FADF] text-[#254F1A]' :
+                          item.status === 'LANCAR' ? 'bg-[#D2E823]/40 text-[#1E2330]' :
+                          'bg-[#FEF3C7] text-[#92400E]'
                         }`}>
                           {item.status}
                         </span>
                       </div>
                       {item.notes && (
-                        <p className="text-xs text-zinc-400 italic bg-zinc-900 p-2.5 rounded-xl border border-zinc-800">
-                          "{item.notes}"
+                        <p className="text-xs text-[#676B5F] italic bg-white p-2.5 rounded-xl border border-[#E0E2D9]">
+                          &ldquo;{item.notes}&rdquo;
                         </p>
                       )}
                     </div>
@@ -263,7 +258,6 @@ export default function LaporanClient({ studentName, iqroHistory, sholatHistory,
               </div>
             ))
           )}
-
         </div>
       )}
     </div>

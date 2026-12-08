@@ -406,24 +406,24 @@ export default function ProgresClient({
     <div className="space-y-6">
       {/* Page Header */}
       <div>
-        <h2 className="text-2xl font-extrabold text-white tracking-tight">Progres Belajar</h2>
-        <p className="text-zinc-400 text-sm font-medium">
+        <h2 className="text-2xl font-extrabold text-[#1E2330] tracking-tight">Progres Belajar</h2>
+        <p className="text-[#676B5F] text-sm font-semibold">
           Pilih santri lalu tinggal centang surah Juz 30 atau materi sholat yang sudah dikuasai.
         </p>
       </div>
 
       {/* 2 Tabs Only: Hafalan Juz 30 & Penilaian Sholat */}
-      <div className="flex bg-zinc-950 rounded-2xl shadow-xl p-1.5 border border-zinc-800 gap-1.5">
+      <div className="flex bg-white rounded-full shadow-xs p-1.5 border-[1.5px] border-[#E0E2D9] gap-1.5">
         <button
           onClick={() => {
             setActiveTab('hafalan');
             setItemSearch('');
             setStatusFilter('semua');
           }}
-          className={`flex-1 py-3 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer ${
+          className={`flex-1 py-3 text-xs font-extrabold rounded-full transition-all flex items-center justify-center gap-2 cursor-pointer ${
             activeTab === 'hafalan'
-              ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25'
-              : 'text-zinc-400 hover:text-white'
+              ? 'bg-[#D2E823] text-[#1E2330] border-[1.5px] border-[#1E2330] shadow-[0_2px_0_#1E2330]'
+              : 'text-[#676B5F] hover:text-[#1E2330] hover:bg-[#F3F3F1]'
           }`}
         >
           <span className="material-symbols-outlined text-[18px]">menu_book</span>
@@ -435,10 +435,10 @@ export default function ProgresClient({
             setItemSearch('');
             setStatusFilter('semua');
           }}
-          className={`flex-1 py-3 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer ${
+          className={`flex-1 py-3 text-xs font-extrabold rounded-full transition-all flex items-center justify-center gap-2 cursor-pointer ${
             activeTab === 'sholat'
-              ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/25'
-              : 'text-zinc-400 hover:text-white'
+              ? 'bg-[#D2E823] text-[#1E2330] border-[1.5px] border-[#1E2330] shadow-[0_2px_0_#1E2330]'
+              : 'text-[#676B5F] hover:text-[#1E2330] hover:bg-[#F3F3F1]'
           }`}
         >
           <span className="material-symbols-outlined text-[18px]">man_4</span>
@@ -449,10 +449,10 @@ export default function ProgresClient({
       {/* Toast Feedback */}
       {message && (
         <div
-          className={`p-3.5 rounded-2xl flex items-center gap-2 text-xs font-semibold border ${
+          className={`p-3.5 rounded-2xl flex items-center gap-2 text-xs font-bold border lt-enter ${
             message.type === 'success'
-              ? 'bg-emerald-950/60 border-emerald-800 text-emerald-300'
-              : 'bg-red-950/60 border-red-800 text-red-300'
+              ? 'bg-[#D1FADF] border-[#A6F4C5] text-[#254F1A]'
+              : 'bg-[#FEE4E2] border-[#FECDCA] text-[#B42318]'
           }`}
         >
           <span className="material-symbols-outlined text-[18px]">
@@ -463,8 +463,8 @@ export default function ProgresClient({
       )}
 
       {/* Mobile Quick Student Switcher */}
-      <div className="lg:hidden bg-zinc-900/90 rounded-3xl p-4 shadow-xl border border-zinc-800 space-y-2">
-        <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400">
+      <div className="lg:hidden lt-card rounded-[28px] p-4 space-y-2">
+        <label className="block text-xs font-extrabold uppercase tracking-wider text-[#676B5F]">
           Pilih / Ganti Santri
         </label>
         <SearchableSelect
@@ -478,25 +478,25 @@ export default function ProgresClient({
 
       {/* Main Content: Left Santri List + Right Simple Checklist */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Sidebar: Daftar Santri (Always visible on desktop; visible on mobile when no student selected) */}
+        {/* Left Sidebar: Daftar Santri */}
         <div
-          className={`lg:col-span-4 bg-zinc-900/90 rounded-3xl p-5 shadow-xl border border-zinc-800 space-y-4 ${
+          className={`lg:col-span-4 lt-card rounded-[28px] p-5 space-y-4 ${
             selectedStudent ? 'hidden lg:block' : 'block'
           }`}
         >
           <div className="flex items-center justify-between">
-            <h3 className="font-bold text-white flex items-center gap-2 text-sm">
-              <span className="material-symbols-outlined text-emerald-400 text-[20px]">groups</span>
+            <h3 className="font-extrabold text-[#1E2330] flex items-center gap-2 text-sm">
+              <span className="material-symbols-outlined text-[#254F1A] text-[20px]">groups</span>
               Pilih Santri
             </h3>
-            <span className="text-[11px] font-bold text-zinc-400 bg-zinc-950 px-2.5 py-1 rounded-full border border-zinc-800">
+            <span className="text-[11px] font-extrabold text-[#676B5F] bg-[#F3F3F1] px-3 py-1 rounded-full border border-[#E0E2D9]">
               {filteredStudents.length} Santri
             </span>
           </div>
 
           <div className="space-y-2.5">
             <div className="relative">
-              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-[18px]">
+              <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#676B5F] text-[18px]">
                 search
               </span>
               <input
@@ -504,7 +504,7 @@ export default function ProgresClient({
                 placeholder="Cari nama santri..."
                 value={studentSearch}
                 onChange={(e) => setStudentSearch(e.target.value)}
-                className="w-full pl-9 pr-4 py-2.5 rounded-2xl border border-zinc-800 bg-zinc-950/90 text-white text-xs placeholder-zinc-500 outline-none focus:border-emerald-500/60"
+                className="w-full pl-10 pr-4 py-2.5 rounded-full border-[1.5px] border-[#D5D8CE] bg-[#F3F3F1] focus:bg-white text-[#1E2330] text-xs font-semibold placeholder-[#8E9285] outline-none focus:border-[#1E2330] focus:ring-2 focus:ring-[#D2E823]"
               />
             </div>
 
@@ -512,13 +512,13 @@ export default function ProgresClient({
               <select
                 value={classFilter}
                 onChange={(e) => setClassFilter(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-2xl border border-zinc-800 text-white bg-zinc-950/90 outline-none text-xs font-semibold cursor-pointer"
+                className="w-full px-4 py-2 rounded-full border-[1.5px] border-[#D5D8CE] text-[#1E2330] bg-[#F3F3F1] focus:bg-white outline-none text-xs font-bold cursor-pointer"
               >
-                <option value="Semua" className="bg-zinc-950 text-white">
+                <option value="Semua" className="bg-white text-[#1E2330]">
                   Semua Kelas
                 </option>
                 {classes.map((c) => (
-                  <option key={c} value={c} className="bg-zinc-950 text-white">
+                  <option key={c} value={c} className="bg-white text-[#1E2330]">
                     Kelas {c}
                   </option>
                 ))}
@@ -528,7 +528,7 @@ export default function ProgresClient({
 
           <div className="space-y-2 max-h-[560px] overflow-y-auto pr-1">
             {filteredStudents.length === 0 ? (
-              <p className="text-zinc-500 text-xs text-center py-8">Santri tidak ditemukan.</p>
+              <p className="text-[#676B5F] text-xs text-center py-8 font-semibold">Santri tidak ditemukan.</p>
             ) : (
               filteredStudents.map((student) => {
                 const isSelected = String(student.id) === String(selectedStudentId);
@@ -544,31 +544,31 @@ export default function ProgresClient({
                     key={student.id}
                     type="button"
                     onClick={() => setSelectedStudentId(student.id)}
-                    className={`w-full text-left p-3.5 rounded-2xl border transition-all cursor-pointer ${
+                    className={`w-full text-left p-3.5 rounded-2xl border-[1.5px] transition-all duration-200 cursor-pointer active:scale-[0.985] ${
                       isSelected
-                        ? 'bg-emerald-950/60 border-emerald-500/60 shadow-md shadow-emerald-500/10'
-                        : 'bg-zinc-950/80 border-zinc-800/80 hover:bg-zinc-800/50 hover:border-zinc-700'
+                        ? 'bg-[#D2E823]/35 border-[#1E2330] shadow-[0_3px_0_#1E2330]'
+                        : 'bg-[#F7F7F5] border-[#E0E2D9] hover:bg-white hover:border-[#1E2330] hover:-translate-y-0.5'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <p className="font-bold text-sm text-white truncate">{student.name}</p>
+                      <p className="font-extrabold text-sm text-[#1E2330] truncate">{student.name}</p>
                       <span
-                        className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border shrink-0 ${
+                        className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shrink-0 ${
                           count > 0
-                            ? 'bg-emerald-950/80 text-emerald-400 border-emerald-500/30'
-                            : 'bg-zinc-900 text-zinc-400 border-zinc-800'
+                            ? 'bg-[#254F1A] text-[#D2E823]'
+                            : 'bg-[#EAECE6] text-[#676B5F]'
                         }`}
                       >
                         {count}/{total}
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-3">
-                      <span className="text-[10px] font-semibold text-zinc-400 truncate">
+                      <span className="text-[10px] font-bold text-[#676B5F] truncate">
                         {student.class || 'Tanpa Kelas'}
                       </span>
-                      <div className="w-20 bg-zinc-900 rounded-full h-1.5 border border-zinc-800 overflow-hidden shrink-0">
+                      <div className="w-20 bg-[#E0E2D9] rounded-full h-1.5 overflow-hidden shrink-0">
                         <div
-                          className="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-300"
+                          className="bg-[#254F1A] h-full rounded-full transition-all duration-300"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -582,17 +582,17 @@ export default function ProgresClient({
 
         {/* Right Panel: Checklist Table */}
         <div
-          className={`lg:col-span-8 bg-zinc-900/90 rounded-3xl p-5 sm:p-6 shadow-xl border border-zinc-800 space-y-5 ${
+          className={`lg:col-span-8 lt-card rounded-[28px] p-5 sm:p-6 space-y-5 ${
             !selectedStudent ? 'hidden lg:block' : 'block'
           }`}
         >
           {!selectedStudent ? (
             <div className="py-20 text-center space-y-3">
-              <div className="w-16 h-16 mx-auto rounded-3xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+              <div className="w-16 h-16 mx-auto rounded-full bg-[#D2E823] border-2 border-[#1E2330] shadow-[0_4px_0_#1E2330] flex items-center justify-center text-[#1E2330]">
                 <span className="material-symbols-outlined text-3xl">checklist</span>
               </div>
-              <h3 className="text-base font-bold text-white">Pilih Santri Terlebih Dahulu</h3>
-              <p className="text-xs text-zinc-400 max-w-sm mx-auto">
+              <h3 className="text-base font-extrabold text-[#1E2330]">Pilih Santri Terlebih Dahulu</h3>
+              <p className="text-xs text-[#676B5F] font-semibold max-w-sm mx-auto">
                 Klik nama santri di daftar sebelah kiri untuk melihat dan mencentang{' '}
                 {activeTab === 'hafalan' ? 'daftar 37 surah Juz 30' : 'daftar materi penilaian sholat'}.
               </p>
@@ -600,32 +600,32 @@ export default function ProgresClient({
           ) : (
             <>
               {/* Selected Student Header + Stats Summary */}
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-zinc-800 pb-4">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[#EAECE6] pb-4">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-lg font-extrabold text-white tracking-tight">
+                    <h3 className="text-lg font-extrabold text-[#1E2330] tracking-tight">
                       {selectedStudent.name}
                     </h3>
                     {selectedStudent.class && (
-                      <span className="bg-emerald-950/80 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
+                      <span className="bg-[#D1FADF] text-[#254F1A] border border-[#254F1A]/15 px-3 py-0.5 rounded-full text-[10px] font-extrabold">
                         {selectedStudent.class}
                       </span>
                     )}
                   </div>
-                  <p className="text-zinc-400 text-xs font-medium mt-0.5">
+                  <p className="text-[#676B5F] text-xs font-semibold mt-0.5">
                     {activeTab === 'hafalan'
                       ? 'Tinggal centang surah Juz 30 yang sudah dihafal.'
                       : 'Tinggal centang materi sholat & doa yang sudah dikuasai.'}
                   </p>
                 </div>
 
-                {/* Stats Pills (Matching BayarClient) */}
+                {/* Stats Pills */}
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="bg-emerald-950/80 text-emerald-400 border border-emerald-500/30 px-3 py-1.5 rounded-2xl text-xs font-bold flex items-center gap-1.5">
+                  <span className="bg-[#D1FADF] text-[#254F1A] border border-[#254F1A]/15 px-3.5 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5">
                     <span className="material-symbols-outlined text-[16px]">check_circle</span>
                     {activeTab === 'hafalan' ? 'Hafal' : 'Lulus'}: {activePassedCount}
                   </span>
-                  <span className="bg-zinc-950 text-zinc-400 border border-zinc-800 px-3 py-1.5 rounded-2xl text-xs font-bold flex items-center gap-1.5">
+                  <span className="bg-[#F3F3F1] text-[#676B5F] border border-[#E0E2D9] px-3.5 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5">
                     <span className="material-symbols-outlined text-[16px]">radio_button_unchecked</span>
                     Belum: {activeRemainingCount}
                   </span>
@@ -633,17 +633,19 @@ export default function ProgresClient({
               </div>
 
               {/* Compact Progress Bar */}
-              <div className="bg-zinc-950/80 border border-zinc-800 rounded-2xl p-3.5 space-y-2">
+              <div className="bg-[#F7F7F5] border border-[#E0E2D9] rounded-2xl p-3.5 space-y-2">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="font-semibold text-zinc-300">
+                  <span className="font-bold text-[#1E2330]">
                     {activePassedCount} dari {activeTotalCount}{' '}
                     {activeTab === 'hafalan' ? 'surah' : 'materi'}
                   </span>
-                  <span className="font-extrabold text-emerald-400">{activePercent}%</span>
+                  <span className="font-extrabold text-[#254F1A] bg-[#D2E823] px-2.5 py-0.5 rounded-full">
+                    {activePercent}%
+                  </span>
                 </div>
-                <div className="w-full bg-zinc-900 rounded-full h-2 border border-zinc-800 overflow-hidden">
+                <div className="w-full bg-[#E0E2D9] rounded-full h-2.5 overflow-hidden">
                   <div
-                    className="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-300"
+                    className="bg-[#254F1A] h-full rounded-full transition-all duration-300"
                     style={{ width: `${activePercent}%` }}
                   />
                 </div>
@@ -655,15 +657,15 @@ export default function ProgresClient({
                   <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value as any)}
-                    className="px-3.5 py-2 rounded-2xl border border-zinc-800 text-white bg-zinc-950/90 outline-none text-xs font-semibold cursor-pointer"
+                    className="px-4 py-2 rounded-full border-[1.5px] border-[#D5D8CE] text-[#1E2330] bg-[#F3F3F1] focus:bg-white outline-none text-xs font-bold cursor-pointer"
                   >
-                    <option value="semua" className="bg-zinc-950 text-white">
+                    <option value="semua" className="bg-white text-[#1E2330]">
                       Semua Status
                     </option>
-                    <option value="sudah" className="bg-zinc-950 text-white">
+                    <option value="sudah" className="bg-white text-[#1E2330]">
                       {activeTab === 'hafalan' ? 'Sudah Hafal' : 'Sudah Lulus'}
                     </option>
-                    <option value="belum" className="bg-zinc-950 text-white">
+                    <option value="belum" className="bg-white text-[#1E2330]">
                       {activeTab === 'hafalan' ? 'Belum Hafal' : 'Belum Lulus'}
                     </option>
                   </select>
@@ -674,10 +676,10 @@ export default function ProgresClient({
                       onClick={() =>
                         setSurahOrder((prev) => (prev === 'pendek' ? 'mushaf' : 'pendek'))
                       }
-                      className="px-3.5 py-2 rounded-2xl border border-zinc-800 bg-zinc-950/90 hover:bg-zinc-800 text-zinc-300 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="lt-btn-outline px-3.5 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                       title="Ubah urutan surah"
                     >
-                      <span className="material-symbols-outlined text-[15px] text-emerald-400">
+                      <span className="material-symbols-outlined text-[15px] text-[#254F1A]">
                         swap_vert
                       </span>
                       {surahOrder === 'pendek' ? "An-Nas → An-Naba'" : "An-Naba' → An-Nas"}
@@ -686,7 +688,7 @@ export default function ProgresClient({
                 </div>
 
                 <div className="relative w-full sm:w-56">
-                  <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-[18px]">
+                  <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#676B5F] text-[18px]">
                     search
                   </span>
                   <input
@@ -694,30 +696,30 @@ export default function ProgresClient({
                     placeholder={activeTab === 'hafalan' ? 'Cari nama surah...' : 'Cari materi...'}
                     value={itemSearch}
                     onChange={(e) => setItemSearch(e.target.value)}
-                    className="w-full pl-9 pr-4 py-2 rounded-2xl border border-zinc-800 bg-zinc-950/90 text-white text-xs placeholder-zinc-500 outline-none focus:border-emerald-500/60"
+                    className="w-full pl-10 pr-4 py-2 rounded-full border-[1.5px] border-[#D5D8CE] bg-[#F3F3F1] focus:bg-white text-[#1E2330] text-xs font-semibold placeholder-[#8E9285] outline-none focus:border-[#1E2330] focus:ring-2 focus:ring-[#D2E823]"
                   />
                 </div>
               </div>
 
               {/* TAB 1: HAFALAN JUZ 30 CHECKLIST */}
               {activeTab === 'hafalan' && (
-                <div className="border border-zinc-800 rounded-2xl overflow-hidden bg-zinc-950/80">
+                <div className="border-[1.5px] border-[#E0E2D9] rounded-[24px] overflow-hidden bg-white">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="bg-zinc-950 text-zinc-400 text-[11px] uppercase tracking-wider border-b border-zinc-800">
+                        <tr className="bg-[#F7F7F5] text-[#676B5F] text-[11px] uppercase tracking-wider border-b border-[#E0E2D9]">
                           <th className="px-4 py-3 w-12 text-center">✓</th>
-                          <th className="px-3 py-3 w-12 font-bold">No</th>
-                          <th className="px-4 py-3 font-bold">Nama Surah</th>
-                          <th className="px-4 py-3 font-bold">Status</th>
-                          <th className="px-4 py-3 font-bold hidden sm:table-cell">Tanggal</th>
-                          <th className="px-4 py-3 font-bold text-right">Aksi</th>
+                          <th className="px-3 py-3 w-12 font-extrabold">No</th>
+                          <th className="px-4 py-3 font-extrabold">Nama Surah</th>
+                          <th className="px-4 py-3 font-extrabold">Status</th>
+                          <th className="px-4 py-3 font-extrabold hidden sm:table-cell">Tanggal</th>
+                          <th className="px-4 py-3 font-extrabold text-right">Aksi</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-zinc-800/60">
+                      <tbody className="divide-y divide-[#EAECE6]">
                         {displayedSurahs.length === 0 ? (
                           <tr>
-                            <td colSpan={6} className="px-6 py-8 text-center text-zinc-500 text-xs">
+                            <td colSpan={6} className="px-6 py-8 text-center text-[#676B5F] text-xs font-semibold">
                               Tidak ada surah ditemukan.
                             </td>
                           </tr>
@@ -736,8 +738,8 @@ export default function ProgresClient({
                                 key={surah.name}
                                 className={`transition-colors ${
                                   passed
-                                    ? 'bg-emerald-950/20 hover:bg-emerald-950/30'
-                                    : 'hover:bg-zinc-800/40'
+                                    ? 'bg-[#E8F8EC]/60 hover:bg-[#E8F8EC]'
+                                    : 'hover:bg-[#F7F7F5]'
                                 }`}
                               >
                                 <td className="px-4 py-3 text-center">
@@ -746,14 +748,14 @@ export default function ProgresClient({
                                     disabled={isSaving}
                                     onClick={() => handleToggleHafalan(surah.name)}
                                     aria-label={`Centang hafalan ${surah.name}`}
-                                    className={`w-6 h-6 rounded-lg border flex items-center justify-center mx-auto transition-all cursor-pointer disabled:opacity-50 ${
+                                    className={`w-6 h-6 rounded-lg border-[1.5px] flex items-center justify-center mx-auto transition-all cursor-pointer active:scale-90 disabled:opacity-50 ${
                                       passed
-                                        ? 'bg-emerald-500 border-emerald-400 text-black shadow-sm shadow-emerald-500/30'
-                                        : 'bg-zinc-900 border-zinc-700 hover:border-emerald-500/60 text-transparent'
+                                        ? 'bg-[#D2E823] border-[#1E2330] text-[#1E2330] shadow-[0_2px_0_#1E2330] lt-pop'
+                                        : 'bg-white border-[#C4C8BA] hover:border-[#1E2330] text-transparent'
                                     }`}
                                   >
                                     {isSaving ? (
-                                      <span className="material-symbols-outlined text-[14px] text-white animate-spin">
+                                      <span className="material-symbols-outlined text-[14px] text-[#1E2330] animate-spin">
                                         sync
                                       </span>
                                     ) : (
@@ -763,7 +765,7 @@ export default function ProgresClient({
                                     )}
                                   </button>
                                 </td>
-                                <td className="px-3 py-3 text-zinc-500 font-semibold">
+                                <td className="px-3 py-3 text-[#676B5F] font-bold">
                                   {surah.number}
                                 </td>
                                 <td className="px-4 py-3">
@@ -774,14 +776,14 @@ export default function ProgresClient({
                                     className="text-left cursor-pointer disabled:opacity-50"
                                   >
                                     <p
-                                      className={`font-bold text-sm ${
-                                        passed ? 'text-emerald-300' : 'text-white'
+                                      className={`font-extrabold text-sm ${
+                                        passed ? 'text-[#254F1A]' : 'text-[#1E2330]'
                                       }`}
                                     >
                                       {surah.name}
                                     </p>
                                     {record?.notes && (
-                                      <p className="text-[11px] text-zinc-400 italic mt-0.5">
+                                      <p className="text-[11px] text-[#676B5F] italic mt-0.5">
                                         &ldquo;{record.notes}&rdquo;
                                       </p>
                                     )}
@@ -789,20 +791,20 @@ export default function ProgresClient({
                                 </td>
                                 <td className="px-4 py-3">
                                   {passed ? (
-                                    <span className="bg-emerald-950/80 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
+                                    <span className="bg-[#D1FADF] text-[#254F1A] border border-[#254F1A]/15 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">
                                       {record.status === 'SEMPURNA' ? 'SEMPURNA' : 'HAFAL'}
                                     </span>
                                   ) : isBelumLancar ? (
-                                    <span className="bg-amber-950/80 text-amber-400 border border-amber-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
+                                    <span className="bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B]/25 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">
                                       BELUM LANCAR
                                     </span>
                                   ) : (
-                                    <span className="bg-zinc-900 text-zinc-500 border border-zinc-800 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
+                                    <span className="bg-[#F3F3F1] text-[#676B5F] border border-[#E0E2D9] px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">
                                       BELUM
                                     </span>
                                   )}
                                 </td>
-                                <td className="px-4 py-3 text-zinc-400 hidden sm:table-cell">
+                                <td className="px-4 py-3 text-[#676B5F] font-medium hidden sm:table-cell">
                                   {record?.created_at ? formatDate(record.created_at) : '-'}
                                 </td>
                                 <td className="px-4 py-3 text-right">
@@ -811,7 +813,7 @@ export default function ProgresClient({
                                       type="button"
                                       onClick={() => handleToggleHafalan(surah.name)}
                                       disabled={isSaving}
-                                      className="bg-red-950/60 hover:bg-red-900/60 text-red-400 px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1 transition-colors border border-red-800/60 disabled:opacity-50 cursor-pointer"
+                                      className="bg-[#FEE4E2] hover:bg-[#D92D20] text-[#B42318] hover:text-white px-3.5 py-1.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1 transition-all active:scale-95 border border-[#FECDCA] disabled:opacity-50 cursor-pointer"
                                     >
                                       <span
                                         className={`material-symbols-outlined text-sm ${
@@ -827,7 +829,7 @@ export default function ProgresClient({
                                       type="button"
                                       onClick={() => handleToggleHafalan(surah.name)}
                                       disabled={isSaving}
-                                      className="bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-400 px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1 transition-colors border border-emerald-800/60 disabled:opacity-50 cursor-pointer"
+                                      className="lt-btn-lime px-3.5 py-1.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1 disabled:opacity-50 cursor-pointer"
                                     >
                                       <span
                                         className={`material-symbols-outlined text-sm ${
@@ -854,20 +856,20 @@ export default function ProgresClient({
               {activeTab === 'sholat' && (
                 <div className="space-y-4">
                   {displayedSholatGroups.length === 0 ? (
-                    <div className="border border-zinc-800 rounded-2xl p-8 text-center text-zinc-500 text-xs bg-zinc-950/80">
+                    <div className="border-[1.5px] border-[#E0E2D9] rounded-[24px] p-8 text-center text-[#676B5F] text-xs font-semibold bg-[#F7F7F5]">
                       Tidak ada materi ditemukan.
                     </div>
                   ) : (
                     displayedSholatGroups.map((group) => (
                       <div
                         key={group.name}
-                        className="border border-zinc-800 rounded-2xl overflow-hidden bg-zinc-950/80"
+                        className="border-[1.5px] border-[#E0E2D9] rounded-[24px] overflow-hidden bg-white"
                       >
-                        <div className="bg-zinc-950 px-4 py-2.5 border-b border-zinc-800 flex items-center justify-between">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+                        <div className="bg-[#F7F7F5] px-4 py-2.5 border-b border-[#E0E2D9] flex items-center justify-between">
+                          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#254F1A]">
                             {group.name}
                           </span>
-                          <span className="text-[10px] font-semibold text-zinc-500">
+                          <span className="text-[10px] font-extrabold text-[#1E2330] bg-[#D2E823] px-2.5 py-0.5 rounded-full">
                             {
                               group.items.filter((item) =>
                                 isPassedStatus(studentSholatMap.get(item.toLowerCase())?.status)
@@ -879,7 +881,7 @@ export default function ProgresClient({
 
                         <div className="overflow-x-auto">
                           <table className="w-full text-left border-collapse text-xs">
-                            <tbody className="divide-y divide-zinc-800/60">
+                            <tbody className="divide-y divide-[#EAECE6]">
                               {group.items.map((item) => {
                                 const normKey = item.toLowerCase();
                                 const record = studentSholatMap.get(normKey);
@@ -895,8 +897,8 @@ export default function ProgresClient({
                                     key={item}
                                     className={`transition-colors ${
                                       passed
-                                        ? 'bg-emerald-950/20 hover:bg-emerald-950/30'
-                                        : 'hover:bg-zinc-800/40'
+                                        ? 'bg-[#E8F8EC]/60 hover:bg-[#E8F8EC]'
+                                        : 'hover:bg-[#F7F7F5]'
                                     }`}
                                   >
                                     <td className="px-4 py-3 w-12 text-center">
@@ -905,14 +907,14 @@ export default function ProgresClient({
                                         disabled={isSaving}
                                         onClick={() => handleToggleSholat(item)}
                                         aria-label={`Centang penilaian sholat ${item}`}
-                                        className={`w-6 h-6 rounded-lg border flex items-center justify-center mx-auto transition-all cursor-pointer disabled:opacity-50 ${
+                                        className={`w-6 h-6 rounded-lg border-[1.5px] flex items-center justify-center mx-auto transition-all cursor-pointer active:scale-90 disabled:opacity-50 ${
                                           passed
-                                            ? 'bg-emerald-500 border-emerald-400 text-black shadow-sm shadow-emerald-500/30'
-                                            : 'bg-zinc-900 border-zinc-700 hover:border-emerald-500/60 text-transparent'
+                                            ? 'bg-[#D2E823] border-[#1E2330] text-[#1E2330] shadow-[0_2px_0_#1E2330] lt-pop'
+                                            : 'bg-white border-[#C4C8BA] hover:border-[#1E2330] text-transparent'
                                         }`}
                                       >
                                         {isSaving ? (
-                                          <span className="material-symbols-outlined text-[14px] text-white animate-spin">
+                                          <span className="material-symbols-outlined text-[14px] text-[#1E2330] animate-spin">
                                             sync
                                           </span>
                                         ) : (
@@ -930,14 +932,14 @@ export default function ProgresClient({
                                         className="text-left cursor-pointer disabled:opacity-50"
                                       >
                                         <p
-                                          className={`font-bold text-sm ${
-                                            passed ? 'text-emerald-300' : 'text-white'
+                                          className={`font-extrabold text-sm ${
+                                            passed ? 'text-[#254F1A]' : 'text-[#1E2330]'
                                           }`}
                                         >
                                           {item}
                                         </p>
                                         {record?.notes && (
-                                          <p className="text-[11px] text-zinc-400 italic mt-0.5">
+                                          <p className="text-[11px] text-[#676B5F] italic mt-0.5">
                                             &ldquo;{record.notes}&rdquo;
                                           </p>
                                         )}
@@ -945,20 +947,20 @@ export default function ProgresClient({
                                     </td>
                                     <td className="px-4 py-3 w-28">
                                       {passed ? (
-                                        <span className="bg-emerald-950/80 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
+                                        <span className="bg-[#D1FADF] text-[#254F1A] border border-[#254F1A]/15 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">
                                           {record.status === 'SEMPURNA' ? 'SEMPURNA' : 'LULUS'}
                                         </span>
                                       ) : isBelumLancar ? (
-                                        <span className="bg-amber-950/80 text-amber-400 border border-amber-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
+                                        <span className="bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B]/25 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">
                                           BELUM LANCAR
                                         </span>
                                       ) : (
-                                        <span className="bg-zinc-900 text-zinc-500 border border-zinc-800 px-2.5 py-0.5 rounded-full text-[10px] font-bold">
+                                        <span className="bg-[#F3F3F1] text-[#676B5F] border border-[#E0E2D9] px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">
                                           BELUM
                                         </span>
                                       )}
                                     </td>
-                                    <td className="px-4 py-3 text-zinc-400 hidden sm:table-cell w-28">
+                                    <td className="px-4 py-3 text-[#676B5F] font-medium hidden sm:table-cell w-28">
                                       {record?.created_at ? formatDate(record.created_at) : '-'}
                                     </td>
                                     <td className="px-4 py-3 text-right w-28">
@@ -967,7 +969,7 @@ export default function ProgresClient({
                                           type="button"
                                           onClick={() => handleToggleSholat(item)}
                                           disabled={isSaving}
-                                          className="bg-red-950/60 hover:bg-red-900/60 text-red-400 px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1 transition-colors border border-red-800/60 disabled:opacity-50 cursor-pointer"
+                                          className="bg-[#FEE4E2] hover:bg-[#D92D20] text-[#B42318] hover:text-white px-3.5 py-1.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1 transition-all active:scale-95 border border-[#FECDCA] disabled:opacity-50 cursor-pointer"
                                         >
                                           <span
                                             className={`material-symbols-outlined text-sm ${
@@ -983,7 +985,7 @@ export default function ProgresClient({
                                           type="button"
                                           onClick={() => handleToggleSholat(item)}
                                           disabled={isSaving}
-                                          className="bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-400 px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1 transition-colors border border-emerald-800/60 disabled:opacity-50 cursor-pointer"
+                                          className="lt-btn-lime px-3.5 py-1.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1 disabled:opacity-50 cursor-pointer"
                                         >
                                           <span
                                             className={`material-symbols-outlined text-sm ${
