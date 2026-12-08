@@ -3,6 +3,7 @@
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { toggleProgressHafalan, toggleProgressSholat } from '@/lib/actions';
+import { downloadStyledExcel } from '@/lib/excelExport';
 import SearchableSelect from '@/components/SearchableSelect';
 
 function formatDate(dateStr?: string | null) {
@@ -406,14 +407,227 @@ export default function ProgresClient({
   const activePercent =
     activeTotalCount > 0 ? Math.round((activePassedCount / activeTotalCount) * 100) : 0;
 
+  const handleExportAllExcel = async () => {
+    const recapRows = students.map((student, idx) => {
+      const sHafalan = hafalanList.filter((h) => String(h.student_id) === String(student.id));
+      const memorizedSurahs = surahsJuz30.filter((surah) => {
+        const rec = sHafalan.find(
+          (h) => normalizeSurah(String(h.surah_name || '')) === normalizeSurah(surah.name)
+        );
+        return isPassedStatus(rec?.status);
+      });
+
+      const sSholat = sholatList.filter((s) => String(s.student_id) === String(student.id));
+      const passedSholat = standardSholatItems.filter((item) => {
+        const rec = sSholat.find(
+          (s) => String(s.item_name || '').trim().toLowerCase() === item.toLowerCase()
+        );
+        return isPassedStatus(rec?.status);
+      });
+
+      const hafalanPct = Math.round((memorizedSurahs.length / surahsJuz30.length) * 100);
+      const sholatPct = Math.round((passedSholat.length / standardSholatItems.length) * 100);
+
+      return {
+        no: idx + 1,
+        studentName: student.name,
+        studentClass: student.class || '-',
+        hafalanCount: `${memorizedSurahs.length}/${surahsJuz30.length}`,
+        hafalanPct: `${hafalanPct}%`,
+        hafalanList: memorizedSurahs.map((s) => s.name).join(', ') || '-',
+        sholatCount: `${passedSholat.length}/${standardSholatItems.length}`,
+        sholatPct: `${sholatPct}%`,
+        sholatList: passedSholat.join(', ') || '-',
+      };
+    });
+
+    const hafalanDetailRows = hafalanList
+      .filter((h) => isPassedStatus(h.status) || h.status === 'BELUM LANCAR')
+      .map((h, idx) => ({
+        no: idx + 1,
+        studentName: h.student_name || students.find((s) => String(s.id) === String(h.student_id))?.name || '-',
+        studentClass: h.student_class || '-',
+        surahName: String(h.surah_name || '').replace(/asy-syarh/i, 'Al-Insyirah'),
+        status: isPassedStatus(h.status) ? (h.status === 'SEMPURNA' ? 'SEMPURNA' : 'HAFAL') : 'BELUM LANCAR',
+        date: h.created_at ? formatDate(h.created_at) : '-',
+        notes: h.notes || '-',
+      }));
+
+    const sholatDetailRows = sholatList
+      .filter((s) => isPassedStatus(s.status) || s.status === 'BELUM LANCAR')
+      .map((s, idx) => ({
+        no: idx + 1,
+        studentName: s.student_name || students.find((st) => String(st.id) === String(s.student_id))?.name || '-',
+        studentClass: s.student_class || '-',
+        category: s.category || '-',
+        itemName: s.item_name || '-',
+        status: isPassedStatus(s.status) ? (s.status === 'SEMPURNA' ? 'SEMPURNA' : 'LULUS') : 'BELUM LANCAR',
+        date: s.created_at ? formatDate(s.created_at) : '-',
+      }));
+
+    await downloadStyledExcel(
+      `Laporan_Progres_Belajar_${new Date().toISOString().split('T')[0]}.xlsx`,
+      [
+        {
+          sheetName: 'Rekap Semua Santri',
+          title: 'REKAP PROGRES BELAJAR SANTRI - TPQ DARUL IKHLAS',
+          subtitle: `Hafalan Juz 30 (${surahsJuz30.length} Surah) & Penilaian Sholat (${standardSholatItems.length} Materi) | Total: ${students.length} Santri`,
+          columns: [
+            { header: 'No', key: 'no', minWidth: 6, maxWidth: 8, align: 'center' },
+            { header: 'Nama Santri', key: 'studentName', minWidth: 22, maxWidth: 32, align: 'left' },
+            { header: 'Kelas', key: 'studentClass', minWidth: 12, maxWidth: 16, align: 'center' },
+            { header: 'Hafalan', key: 'hafalanCount', minWidth: 11, maxWidth: 14, align: 'center' },
+            { header: '% Hafalan', key: 'hafalanPct', minWidth: 11, maxWidth: 13, align: 'center' },
+            { header: 'Surah Sudah Hafal', key: 'hafalanList', minWidth: 28, maxWidth: 48, align: 'left', wrapText: true },
+            { header: 'Sholat', key: 'sholatCount', minWidth: 11, maxWidth: 14, align: 'center' },
+            { header: '% Sholat', key: 'sholatPct', minWidth: 11, maxWidth: 13, align: 'center' },
+            { header: 'Materi Sholat Lulus', key: 'sholatList', minWidth: 28, maxWidth: 48, align: 'left', wrapText: true },
+          ],
+          rows: recapRows,
+        },
+        {
+          sheetName: 'Detail Hafalan Juz 30',
+          title: 'DETAIL HAFALAN JUZ 30 - TPQ DARUL IKHLAS',
+          subtitle: `Catatan hafalan surah seluruh santri`,
+          columns: [
+            { header: 'No', key: 'no', minWidth: 6, maxWidth: 8, align: 'center' },
+            { header: 'Nama Santri', key: 'studentName', minWidth: 22, maxWidth: 32, align: 'left' },
+            { header: 'Kelas', key: 'studentClass', minWidth: 12, maxWidth: 16, align: 'center' },
+            { header: 'Nama Surah', key: 'surahName', minWidth: 18, maxWidth: 24, align: 'left' },
+            { header: 'Status', key: 'status', minWidth: 15, maxWidth: 18, align: 'center', isStatusBadge: true },
+            { header: 'Tanggal', key: 'date', minWidth: 15, maxWidth: 18, align: 'center' },
+            { header: 'Catatan', key: 'notes', minWidth: 20, maxWidth: 36, align: 'left', wrapText: true },
+          ],
+          rows: hafalanDetailRows,
+        },
+        {
+          sheetName: 'Detail Penilaian Sholat',
+          title: 'DETAIL PENILAIAN SHOLAT - TPQ DARUL IKHLAS',
+          subtitle: `Catatan penilaian materi sholat & doa seluruh santri`,
+          columns: [
+            { header: 'No', key: 'no', minWidth: 6, maxWidth: 8, align: 'center' },
+            { header: 'Nama Santri', key: 'studentName', minWidth: 22, maxWidth: 32, align: 'left' },
+            { header: 'Kelas', key: 'studentClass', minWidth: 12, maxWidth: 16, align: 'center' },
+            { header: 'Kategori', key: 'category', minWidth: 18, maxWidth: 24, align: 'left' },
+            { header: 'Materi', key: 'itemName', minWidth: 22, maxWidth: 28, align: 'left' },
+            { header: 'Status', key: 'status', minWidth: 15, maxWidth: 18, align: 'center', isStatusBadge: true },
+            { header: 'Tanggal', key: 'date', minWidth: 15, maxWidth: 18, align: 'center' },
+          ],
+          rows: sholatDetailRows,
+        },
+      ]
+    );
+  };
+
+  const handleExportStudentExcel = async () => {
+    if (!selectedStudent) return;
+
+    const hafalanRows = surahsJuz30.map((surah) => {
+      const rec = studentHafalanMap.get(normalizeSurah(surah.name));
+      const passed = isPassedStatus(rec?.status);
+      const statusText = passed
+        ? rec?.status === 'SEMPURNA'
+          ? 'SEMPURNA'
+          : 'HAFAL'
+        : rec?.status === 'BELUM LANCAR'
+        ? 'BELUM LANCAR'
+        : 'BELUM';
+
+      return {
+        no: surah.number,
+        surahName: surah.name,
+        status: statusText,
+        date: rec?.created_at ? formatDate(rec.created_at) : '-',
+        notes: rec?.notes || '-',
+      };
+    });
+
+    const sholatRows = sholatGroups.flatMap((group) =>
+      group.items.map((item) => {
+        const rec = studentSholatMap.get(item.toLowerCase());
+        const passed = isPassedStatus(rec?.status);
+        const statusText = passed
+          ? rec?.status === 'SEMPURNA'
+            ? 'SEMPURNA'
+            : 'LULUS'
+          : rec?.status === 'BELUM LANCAR'
+          ? 'BELUM LANCAR'
+          : 'BELUM';
+
+        return {
+          category: group.name,
+          itemName: item,
+          status: statusText,
+          date: rec?.created_at ? formatDate(rec.created_at) : '-',
+          notes: rec?.notes || '-',
+        };
+      })
+    );
+
+    await downloadStyledExcel(
+      `Progres_${selectedStudent.name.replace(/[^a-zA-Z0-9]/g, '_')}.xlsx`,
+      [
+        {
+          sheetName: 'Hafalan Juz 30',
+          title: `RAPOR HAFALAN JUZ 30 - ${selectedStudent.name.toUpperCase()}`,
+          subtitle: `Kelas: ${selectedStudent.class || '-'} | Pencapaian: ${hafalanPassedCount}/${surahsJuz30.length} Surah`,
+          columns: [
+            { header: 'No. Surah', key: 'no', minWidth: 10, maxWidth: 12, align: 'center' },
+            { header: 'Nama Surah', key: 'surahName', minWidth: 20, maxWidth: 26, align: 'left' },
+            { header: 'Status', key: 'status', minWidth: 16, maxWidth: 18, align: 'center', isStatusBadge: true },
+            { header: 'Tanggal', key: 'date', minWidth: 16, maxWidth: 20, align: 'center' },
+            { header: 'Catatan', key: 'notes', minWidth: 22, maxWidth: 38, align: 'left', wrapText: true },
+          ],
+          rows: hafalanRows,
+        },
+        {
+          sheetName: 'Penilaian Sholat',
+          title: `RAPOR PENILAIAN SHOLAT - ${selectedStudent.name.toUpperCase()}`,
+          subtitle: `Kelas: ${selectedStudent.class || '-'} | Pencapaian: ${sholatPassedCount}/${totalSholatItems} Materi`,
+          columns: [
+            { header: 'Kategori', key: 'category', minWidth: 20, maxWidth: 24, align: 'left' },
+            { header: 'Materi Uji', key: 'itemName', minWidth: 24, maxWidth: 30, align: 'left' },
+            { header: 'Status', key: 'status', minWidth: 16, maxWidth: 18, align: 'center', isStatusBadge: true },
+            { header: 'Tanggal', key: 'date', minWidth: 16, maxWidth: 20, align: 'center' },
+            { header: 'Catatan', key: 'notes', minWidth: 22, maxWidth: 38, align: 'left', wrapText: true },
+          ],
+          rows: sholatRows,
+        },
+      ]
+    );
+  };
+
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div>
-        <h2 className="text-2xl font-extrabold text-[#1E2330] tracking-tight">Progres Belajar</h2>
-        <p className="text-[#676B5F] text-sm font-semibold">
-          Pilih santri lalu tinggal centang surah Juz 30 atau materi sholat yang sudah dikuasai.
-        </p>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h2 className="text-2xl font-extrabold text-[#1E2330] tracking-tight">Progres Belajar</h2>
+          <p className="text-[#676B5F] text-sm font-semibold">
+            Pilih santri lalu tinggal centang surah Juz 30 atau materi sholat yang sudah dikuasai.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2.5 w-full sm:w-auto">
+          {selectedStudent && (
+            <button
+              type="button"
+              onClick={handleExportStudentExcel}
+              className="lt-btn-outline px-4 py-2.5 rounded-full flex items-center gap-2 font-extrabold text-xs cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[18px] text-[#254F1A]">download</span>
+              Export Rapor ({selectedStudent.name.split(' ')[0]})
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleExportAllExcel}
+            className="lt-btn-dark px-4 py-2.5 rounded-full flex items-center gap-2 font-extrabold text-xs cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-[18px] text-[#D2E823]">description</span>
+            Export Excel Semua
+          </button>
+        </div>
       </div>
 
       {/* 2 Tabs Only: Hafalan Juz 30 & Penilaian Sholat */}

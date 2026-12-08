@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { getAttendance, saveAttendance, getTeacherAttendance, saveTeacherAttendance } from '@/lib/actions';
-import * as XLSX from 'xlsx';
+import { downloadStyledExcel } from '@/lib/excelExport';
 
 export default function AbsensiClient({
   initialAttendance,
@@ -23,29 +23,56 @@ export default function AbsensiClient({
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
     if (activeTab === 'santri') {
-      const exportData = attendance.map(student => ({
-        'Tanggal': date,
-        'Nama Santri': student.name,
-        'Kelas': student.class,
-        'Status Kehadiran': student.status || 'Belum Diisi'
+      const rows = attendance.map((student, idx) => ({
+        no: idx + 1,
+        date,
+        name: student.name,
+        studentClass: student.class || '-',
+        status: student.status || 'Belum Diisi',
       }));
-      const worksheet = XLSX.utils.json_to_sheet(exportData);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, 'Absensi Santri');
-      XLSX.writeFile(workbook, `Absensi_Santri_${classFilter.replace(/[^a-zA-Z0-9]/g, '_')}_${date}.xlsx`);
+      await downloadStyledExcel(
+        `Absensi_Santri_${classFilter.replace(/[^a-zA-Z0-9]/g, '_')}_${date}.xlsx`,
+        [
+          {
+            sheetName: 'Absensi Santri',
+            title: 'LAPORAN KEHADIRAN SANTRI - TPQ DARUL IKHLAS',
+            subtitle: `Tanggal: ${date} | Kelas: ${classFilter} | Total: ${attendance.length} Santri`,
+            columns: [
+              { header: 'No', key: 'no', minWidth: 6, maxWidth: 8, align: 'center' },
+              { header: 'Tanggal', key: 'date', minWidth: 13, maxWidth: 16, align: 'center' },
+              { header: 'Nama Santri', key: 'name', minWidth: 24, maxWidth: 34, align: 'left' },
+              { header: 'Kelas', key: 'studentClass', minWidth: 12, maxWidth: 16, align: 'center' },
+              { header: 'Status Kehadiran', key: 'status', minWidth: 18, maxWidth: 22, align: 'center', isStatusBadge: true },
+            ],
+            rows,
+          },
+        ]
+      );
     } else {
-      const exportData = teacherAttendance.map(teacher => ({
-        'Tanggal': date,
-        'Nama Ustaz/Guru': teacher.name,
-        'Peran': 'Ustaz/Guru',
-        'Status Kehadiran': teacher.status || 'Belum Diisi'
+      const rows = teacherAttendance.map((teacher, idx) => ({
+        no: idx + 1,
+        date,
+        name: teacher.name,
+        role: 'Ustaz/Guru',
+        status: teacher.status || 'Belum Diisi',
       }));
-      const worksheet = XLSX.utils.json_to_sheet(exportData);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, 'Absensi Ustaz');
-      XLSX.writeFile(workbook, `Absensi_Ustaz_${date}.xlsx`);
+      await downloadStyledExcel(`Absensi_Ustaz_${date}.xlsx`, [
+        {
+          sheetName: 'Absensi Ustaz',
+          title: 'LAPORAN KEHADIRAN USTAZ - TPQ DARUL IKHLAS',
+          subtitle: `Tanggal: ${date} | Total: ${teacherAttendance.length} Ustaz/Guru`,
+          columns: [
+            { header: 'No', key: 'no', minWidth: 6, maxWidth: 8, align: 'center' },
+            { header: 'Tanggal', key: 'date', minWidth: 13, maxWidth: 16, align: 'center' },
+            { header: 'Nama Ustaz/Guru', key: 'name', minWidth: 24, maxWidth: 34, align: 'left' },
+            { header: 'Peran', key: 'role', minWidth: 14, maxWidth: 18, align: 'center' },
+            { header: 'Status Kehadiran', key: 'status', minWidth: 18, maxWidth: 22, align: 'center', isStatusBadge: true },
+          ],
+          rows,
+        },
+      ]);
     }
   };
 

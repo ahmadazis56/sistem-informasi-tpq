@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { addStudent, updateStudent, deleteStudent, getStudents } from '@/lib/actions';
-import * as XLSX from 'xlsx';
+import { downloadStyledExcel } from '@/lib/excelExport';
 
 export default function SantriClient({ initialStudents, classes }: { initialStudents: any[], classes: string[] }) {
   const [students, setStudents] = useState(initialStudents);
@@ -29,20 +29,44 @@ export default function SantriClient({ initialStudents, classes }: { initialStud
     return counts;
   }, [students]);
 
-  const handleExportExcel = () => {
-    const exportData = students.map(student => ({
-      'Nama Santri': student.name,
-      'Kelas': student.class,
-      'Nama Orang Tua / Wali': student.parent_name,
-      'No. Telepon / HP': student.phone || '-',
-      'Alamat': student.address || '-',
-      'Tanggal Terdaftar': student.created_at ? new Date(student.created_at).toLocaleDateString('id-ID') : '-'
+  const handleExportExcel = async () => {
+    const rows = students.map((student, idx) => ({
+      no: idx + 1,
+      name: student.name,
+      studentClass: student.class || '-',
+      siblingStatus:
+        student.wali_santri_id && waliCounts[String(student.wali_santri_id)] > 1
+          ? 'Bersaudara'
+          : 'Mandiri',
+      parentName: student.parent_name || '-',
+      phone: student.phone || '-',
+      address: student.address || '-',
+      createdAt: student.created_at
+        ? new Date(student.created_at).toLocaleDateString('id-ID')
+        : '-',
     }));
 
-    const worksheet = XLSX.utils.json_to_sheet(exportData);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Data Santri');
-    XLSX.writeFile(workbook, `Data_Santri_${new Date().toISOString().split('T')[0]}.xlsx`);
+    await downloadStyledExcel(
+      `Data_Santri_${new Date().toISOString().split('T')[0]}.xlsx`,
+      [
+        {
+          sheetName: 'Data Santri',
+          title: 'DATA SANTRI - TPQ DARUL IKHLAS',
+          subtitle: `Total ${students.length} Santri Terdaftar`,
+          columns: [
+            { header: 'No', key: 'no', minWidth: 6, maxWidth: 8, align: 'center' },
+            { header: 'Nama Santri', key: 'name', minWidth: 22, maxWidth: 32, align: 'left' },
+            { header: 'Kelas', key: 'studentClass', minWidth: 12, maxWidth: 16, align: 'center' },
+            { header: 'Status', key: 'siblingStatus', minWidth: 14, maxWidth: 18, align: 'center', isStatusBadge: true },
+            { header: 'Orang Tua / Wali', key: 'parentName', minWidth: 20, maxWidth: 28, align: 'left' },
+            { header: 'No. Telepon', key: 'phone', minWidth: 14, maxWidth: 18, align: 'center' },
+            { header: 'Alamat', key: 'address', minWidth: 22, maxWidth: 38, align: 'left', wrapText: true },
+            { header: 'Terdaftar', key: 'createdAt', minWidth: 13, maxWidth: 16, align: 'center' },
+          ],
+          rows,
+        },
+      ]
+    );
   };
 
   const handleSearch = async (e?: React.FormEvent) => {

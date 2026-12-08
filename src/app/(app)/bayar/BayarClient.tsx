@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { getPaymentStatusReport, togglePaymentStatus, batchTogglePaymentStatus } from '@/lib/actions';
-import * as XLSX from 'xlsx';
+import { downloadStyledExcel } from '@/lib/excelExport';
 
 function formatRupiah(amount: number) {
   return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
@@ -153,56 +153,65 @@ export default function BayarClient() {
     setSelectedStudentIds(unpaidIds);
   };
 
-  const handleExportExcel = () => {
-    const period = filterType === 'SPP' ? `${filterMonth} ${filterYear}` : filterYear;
-    const title = `LAPORAN STATUS PEMBAYARAN - TPQ DARUL IKHLAS`;
-    const subtitle = `Tipe: ${filterType === 'SPP' ? 'SPP Bulanan' : 'Daftar Ulang Tahunan'} (${period})`;
-    const exportTime = `Tanggal Unduh: ${new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date())}`;
+  const handleExportExcel = async () => {
+    const period = filterType === 'SPP' ? `${filterMonth} ${filterYear}` : `${filterYear}`;
+    const totalNominal = filteredData.reduce(
+      (sum, row) => sum + (row.status.startsWith('Lunas') ? Number(row.amount || 0) : 0),
+      0
+    );
+    const paidCount = filteredData.filter((r) => r.status.startsWith('Lunas')).length;
+    const unpaidCount = filteredData.filter((r) => r.status === 'Belum Bayar').length;
 
-    const aoaData = [
-      [title],
-      [subtitle],
-      [exportTime],
-      [],
-      ['No', 'Nama Santri', 'Kelas', 'Status', 'Nominal', 'Tanggal Pembayaran']
-    ];
-
-    filteredData.forEach((row, index) => {
+    const rows = filteredData.map((row, index) => {
       const formattedDate = row.paymentDate
-        ? new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(row.paymentDate))
+        ? new Intl.DateTimeFormat('id-ID', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          }).format(new Date(row.paymentDate))
         : '-';
 
-      aoaData.push([
-        index + 1,
-        row.studentName,
-        row.studentClass,
-        row.status,
-        row.status.startsWith('Lunas') ? row.amount : 0,
-        formattedDate
-      ]);
+      const extraMonth =
+        row.paymentMonth && row.paymentMonth !== filterMonth && filterType === 'SPP'
+          ? ` (Bulan: ${row.paymentMonth})`
+          : '';
+
+      return {
+        no: index + 1,
+        studentName: row.studentName,
+        studentClass: row.studentClass || '-',
+        status: row.status,
+        amount: row.status.startsWith('Lunas') ? Number(row.amount || 0) : 0,
+        paymentDate: `${formattedDate}${extraMonth}`,
+      };
     });
 
-    const worksheet = XLSX.utils.aoa_to_sheet(aoaData);
+    const fileName = `Laporan_Pembayaran_${filterType}_${period.replace(/\s+/g, '_')}.xlsx`;
 
-    const colWidths = [5, 25, 12, 15, 15, 20];
-    aoaData.forEach((row) => {
-      row.forEach((cellVal, colIdx) => {
-        if (cellVal !== undefined && cellVal !== null) {
-          const valStr = cellVal.toString();
-          if (valStr.length > colWidths[colIdx]) {
-            colWidths[colIdx] = valStr.length;
-          }
-        }
-      });
-    });
-
-    worksheet['!cols'] = colWidths.map(w => ({ wch: w + 3 }));
-
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Laporan Pembayaran');
-
-    const fileName = `Laporan_Pembayaran_${filterType}_${period.toString().replace(/\s+/g, '_')}.xlsx`;
-    XLSX.writeFile(workbook, fileName);
+    await downloadStyledExcel(fileName, [
+      {
+        sheetName: 'Laporan Pembayaran',
+        title: 'LAPORAN STATUS PEMBAYARAN - TPQ DARUL IKHLAS',
+        subtitle: `Tipe: ${filterType === 'SPP' ? 'SPP Bulanan' : 'Daftar Ulang Tahunan'} | Periode: ${period} | Lunas: ${paidCount} | Belum: ${unpaidCount}`,
+        columns: [
+          { header: 'No', key: 'no', minWidth: 6, maxWidth: 8, align: 'center' },
+          { header: 'Nama Santri', key: 'studentName', minWidth: 24, maxWidth: 36, align: 'left' },
+          { header: 'Kelas', key: 'studentClass', minWidth: 14, maxWidth: 18, align: 'center' },
+          { header: 'Status', key: 'status', minWidth: 18, maxWidth: 22, align: 'center', isStatusBadge: true },
+          { header: 'Nominal', key: 'amount', minWidth: 16, maxWidth: 20, align: 'right', numFmt: '"Rp "#,##0' },
+          { header: 'Tanggal Pembayaran', key: 'paymentDate', minWidth: 22, maxWidth: 30, align: 'center' },
+        ],
+        rows,
+        summaryRow: {
+          no: '',
+          studentName: `TOTAL (${filteredData.length} Santri)`,
+          studentClass: '',
+          status: `Lunas: ${paidCount} | Belum: ${unpaidCount}`,
+          amount: totalNominal,
+          paymentDate: '',
+        },
+      },
+    ]);
   };
 
   return (

@@ -8,6 +8,7 @@ import {
   linkStudentsAsSiblings,
   unlinkStudentFromFamily,
 } from '@/lib/actions';
+import { downloadStyledExcel } from '@/lib/excelExport';
 import SearchableSelect from '@/components/SearchableSelect';
 
 export default function BersaudaraClient({ initialStudents }: { initialStudents: any[] }) {
@@ -118,7 +119,73 @@ export default function BersaudaraClient({ initialStudents }: { initialStudents:
         return false;
       }
       if (!q) return true;
-      return (
+      const handleExportExcel = async () => {
+    const familyRows = filteredFamilies.map((family, idx) => ({
+      no: idx + 1,
+      waliName: family.waliName,
+      waliEmail: family.waliEmail,
+      phone: family.phone,
+      memberCount: `${family.members.length} Anak`,
+      requiredSpp: family.requiredSpp,
+      membersList: family.members
+        .map((m) => `${m.name} (${m.class || '-'})`)
+        .join(', '),
+    }));
+
+    const familyMap = new Map<number, number>();
+    siblingFamilies.forEach((f) => {
+      familyMap.set(f.waliId, f.members.length);
+    });
+
+    const studentRows = students.map((s, idx) => {
+      const count = s.wali_santri_id ? familyMap.get(Number(s.wali_santri_id)) || 1 : 1;
+      return {
+        no: idx + 1,
+        name: s.name,
+        studentClass: s.class || '-',
+        familyStatus: count > 1 ? 'Bersaudara' : 'Mandiri',
+        waliName: s.parent_name || s.wali_account_name || '-',
+        address: s.address || '-',
+      };
+    });
+
+    await downloadStyledExcel(
+      `Data_Santri_Bersaudara_${new Date().toISOString().split('T')[0]}.xlsx`,
+      [
+        {
+          sheetName: 'Keluarga Bersaudara',
+          title: 'DAFTAR KELUARGA SANTRI BERSAUDARA - TPQ DARUL IKHLAS',
+          subtitle: `Total: ${filteredFamilies.length} Keluarga (${totalSiblingStudents} Santri Bersaudara)`,
+          columns: [
+            { header: 'No', key: 'no', minWidth: 6, maxWidth: 8, align: 'center' },
+            { header: 'Nama Wali', key: 'waliName', minWidth: 20, maxWidth: 28, align: 'left' },
+            { header: 'Email Akun', key: 'waliEmail', minWidth: 22, maxWidth: 28, align: 'left' },
+            { header: 'No. WA', key: 'phone', minWidth: 14, maxWidth: 18, align: 'center' },
+            { header: 'Jumlah', key: 'memberCount', minWidth: 11, maxWidth: 14, align: 'center' },
+            { header: 'Tarif SPP', key: 'requiredSpp', minWidth: 14, maxWidth: 18, align: 'right', numFmt: '"Rp "#,##0' },
+            { header: 'Daftar Santri Bersaudara', key: 'membersList', minWidth: 32, maxWidth: 50, align: 'left', wrapText: true },
+          ],
+          rows: familyRows,
+        },
+        {
+          sheetName: 'Rincian Per Santri',
+          title: 'STATUS BERSAUDARA PER SANTRI - TPQ DARUL IKHLAS',
+          subtitle: `Total: ${students.length} Santri`,
+          columns: [
+            { header: 'No', key: 'no', minWidth: 6, maxWidth: 8, align: 'center' },
+            { header: 'Nama Santri', key: 'name', minWidth: 24, maxWidth: 32, align: 'left' },
+            { header: 'Kelas', key: 'studentClass', minWidth: 12, maxWidth: 16, align: 'center' },
+            { header: 'Status', key: 'familyStatus', minWidth: 15, maxWidth: 18, align: 'center', isStatusBadge: true },
+            { header: 'Nama Wali', key: 'waliName', minWidth: 20, maxWidth: 28, align: 'left' },
+            { header: 'Alamat', key: 'address', minWidth: 22, maxWidth: 36, align: 'left', wrapText: true },
+          ],
+          rows: studentRows,
+        },
+      ]
+    );
+  };
+
+  return (
         s.name.toLowerCase().includes(q) ||
         (s.class && s.class.toLowerCase().includes(q)) ||
         (s.parent_name && s.parent_name.toLowerCase().includes(q))
@@ -190,6 +257,72 @@ export default function BersaudaraClient({ initialStudents }: { initialStudents:
     setUnlinkingId(null);
   };
 
+  const handleExportExcel = async () => {
+    const familyRows = filteredFamilies.map((family, idx) => ({
+      no: idx + 1,
+      waliName: family.waliName,
+      waliEmail: family.waliEmail,
+      phone: family.phone,
+      memberCount: `${family.members.length} Anak`,
+      requiredSpp: family.requiredSpp,
+      membersList: family.members
+        .map((m) => `${m.name} (${m.class || '-'})`)
+        .join(', '),
+    }));
+
+    const familyMap = new Map<number, number>();
+    siblingFamilies.forEach((f) => {
+      familyMap.set(f.waliId, f.members.length);
+    });
+
+    const studentRows = students.map((s, idx) => {
+      const count = s.wali_santri_id ? familyMap.get(Number(s.wali_santri_id)) || 1 : 1;
+      return {
+        no: idx + 1,
+        name: s.name,
+        studentClass: s.class || '-',
+        familyStatus: count > 1 ? 'Bersaudara' : 'Mandiri',
+        waliName: s.parent_name || s.wali_account_name || '-',
+        address: s.address || '-',
+      };
+    });
+
+    await downloadStyledExcel(
+      `Data_Santri_Bersaudara_${new Date().toISOString().split('T')[0]}.xlsx`,
+      [
+        {
+          sheetName: 'Keluarga Bersaudara',
+          title: 'DAFTAR KELUARGA SANTRI BERSAUDARA - TPQ DARUL IKHLAS',
+          subtitle: `Total: ${filteredFamilies.length} Keluarga (${totalSiblingStudents} Santri Bersaudara)`,
+          columns: [
+            { header: 'No', key: 'no', minWidth: 6, maxWidth: 8, align: 'center' },
+            { header: 'Nama Wali', key: 'waliName', minWidth: 20, maxWidth: 28, align: 'left' },
+            { header: 'Email Akun', key: 'waliEmail', minWidth: 22, maxWidth: 28, align: 'left' },
+            { header: 'No. WA', key: 'phone', minWidth: 14, maxWidth: 18, align: 'center' },
+            { header: 'Jumlah', key: 'memberCount', minWidth: 11, maxWidth: 14, align: 'center' },
+            { header: 'Tarif SPP', key: 'requiredSpp', minWidth: 14, maxWidth: 18, align: 'right', numFmt: '"Rp "#,##0' },
+            { header: 'Daftar Santri Bersaudara', key: 'membersList', minWidth: 32, maxWidth: 50, align: 'left', wrapText: true },
+          ],
+          rows: familyRows,
+        },
+        {
+          sheetName: 'Rincian Per Santri',
+          title: 'STATUS BERSAUDARA PER SANTRI - TPQ DARUL IKHLAS',
+          subtitle: `Total: ${students.length} Santri`,
+          columns: [
+            { header: 'No', key: 'no', minWidth: 6, maxWidth: 8, align: 'center' },
+            { header: 'Nama Santri', key: 'name', minWidth: 24, maxWidth: 32, align: 'left' },
+            { header: 'Kelas', key: 'studentClass', minWidth: 12, maxWidth: 16, align: 'center' },
+            { header: 'Status', key: 'familyStatus', minWidth: 15, maxWidth: 18, align: 'center', isStatusBadge: true },
+            { header: 'Nama Wali', key: 'waliName', minWidth: 20, maxWidth: 28, align: 'left' },
+            { header: 'Alamat', key: 'address', minWidth: 22, maxWidth: 36, align: 'left', wrapText: true },
+          ],
+          rows: studentRows,
+        },
+      ]
+    );
+  };
+
   return (
     <div className="space-y-6 pb-10">
       {/* Breadcrumb & Header */}
@@ -217,14 +350,24 @@ export default function BersaudaraClient({ initialStudents }: { initialStudents:
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => openLinkModal()}
-          className="lt-btn-lime px-5 py-3 rounded-full flex items-center gap-2 font-extrabold text-xs cursor-pointer shrink-0"
-        >
-          <span className="material-symbols-outlined text-[18px]">group_add</span>
-          Gabungkan / Tambah Saudara
-        </button>
+        <div className="flex flex-wrap gap-2.5 w-full md:w-auto shrink-0">
+          <button
+            type="button"
+            onClick={handleExportExcel}
+            className="lt-btn-outline px-4 py-3 rounded-full flex items-center gap-2 font-extrabold text-xs cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-[18px] text-[#254F1A]">download</span>
+            Export Excel
+          </button>
+          <button
+            type="button"
+            onClick={() => openLinkModal()}
+            className="lt-btn-lime px-5 py-3 rounded-full flex items-center gap-2 font-extrabold text-xs cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-[18px]">group_add</span>
+            Gabungkan / Tambah Saudara
+          </button>
+        </div>
       </div>
 
       {/* Summary Stats */}
@@ -492,7 +635,73 @@ export default function BersaudaraClient({ initialStudents }: { initialStudents:
                     ) : (
                       linkCandidates.map((cand) => {
                         const checked = selectedToLinkIds.includes(cand.id);
-                        return (
+                        const handleExportExcel = async () => {
+    const familyRows = filteredFamilies.map((family, idx) => ({
+      no: idx + 1,
+      waliName: family.waliName,
+      waliEmail: family.waliEmail,
+      phone: family.phone,
+      memberCount: `${family.members.length} Anak`,
+      requiredSpp: family.requiredSpp,
+      membersList: family.members
+        .map((m) => `${m.name} (${m.class || '-'})`)
+        .join(', '),
+    }));
+
+    const familyMap = new Map<number, number>();
+    siblingFamilies.forEach((f) => {
+      familyMap.set(f.waliId, f.members.length);
+    });
+
+    const studentRows = students.map((s, idx) => {
+      const count = s.wali_santri_id ? familyMap.get(Number(s.wali_santri_id)) || 1 : 1;
+      return {
+        no: idx + 1,
+        name: s.name,
+        studentClass: s.class || '-',
+        familyStatus: count > 1 ? 'Bersaudara' : 'Mandiri',
+        waliName: s.parent_name || s.wali_account_name || '-',
+        address: s.address || '-',
+      };
+    });
+
+    await downloadStyledExcel(
+      `Data_Santri_Bersaudara_${new Date().toISOString().split('T')[0]}.xlsx`,
+      [
+        {
+          sheetName: 'Keluarga Bersaudara',
+          title: 'DAFTAR KELUARGA SANTRI BERSAUDARA - TPQ DARUL IKHLAS',
+          subtitle: `Total: ${filteredFamilies.length} Keluarga (${totalSiblingStudents} Santri Bersaudara)`,
+          columns: [
+            { header: 'No', key: 'no', minWidth: 6, maxWidth: 8, align: 'center' },
+            { header: 'Nama Wali', key: 'waliName', minWidth: 20, maxWidth: 28, align: 'left' },
+            { header: 'Email Akun', key: 'waliEmail', minWidth: 22, maxWidth: 28, align: 'left' },
+            { header: 'No. WA', key: 'phone', minWidth: 14, maxWidth: 18, align: 'center' },
+            { header: 'Jumlah', key: 'memberCount', minWidth: 11, maxWidth: 14, align: 'center' },
+            { header: 'Tarif SPP', key: 'requiredSpp', minWidth: 14, maxWidth: 18, align: 'right', numFmt: '"Rp "#,##0' },
+            { header: 'Daftar Santri Bersaudara', key: 'membersList', minWidth: 32, maxWidth: 50, align: 'left', wrapText: true },
+          ],
+          rows: familyRows,
+        },
+        {
+          sheetName: 'Rincian Per Santri',
+          title: 'STATUS BERSAUDARA PER SANTRI - TPQ DARUL IKHLAS',
+          subtitle: `Total: ${students.length} Santri`,
+          columns: [
+            { header: 'No', key: 'no', minWidth: 6, maxWidth: 8, align: 'center' },
+            { header: 'Nama Santri', key: 'name', minWidth: 24, maxWidth: 32, align: 'left' },
+            { header: 'Kelas', key: 'studentClass', minWidth: 12, maxWidth: 16, align: 'center' },
+            { header: 'Status', key: 'familyStatus', minWidth: 15, maxWidth: 18, align: 'center', isStatusBadge: true },
+            { header: 'Nama Wali', key: 'waliName', minWidth: 20, maxWidth: 28, align: 'left' },
+            { header: 'Alamat', key: 'address', minWidth: 22, maxWidth: 36, align: 'left', wrapText: true },
+          ],
+          rows: studentRows,
+        },
+      ]
+    );
+  };
+
+  return (
                           <button
                             key={cand.id}
                             type="button"
